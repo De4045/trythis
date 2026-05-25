@@ -80,11 +80,11 @@ export default defineConfig({
     host: "0.0.0.0",
     allowedHosts: true,
     fs: {
-      strict: true,
+      strict: false,
     },
     proxy: {
       "/api": {
-        target: "http://localhost:4000",
+        target: "http://localhost:8080",
         changeOrigin: true,
         secure: false,
       },
@@ -96,7 +96,7 @@ export default defineConfig({
     allowedHosts: true,
     proxy: {
       "/api": {
-        target: "http://localhost:4000",
+        target: "http://localhost:8080",
         changeOrigin: true,
         secure: false,
       },
