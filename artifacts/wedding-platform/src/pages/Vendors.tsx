@@ -15,12 +15,32 @@ import { loadVendorDataFromExcel } from "@/lib/excel";
 const BASE = import.meta.env.BASE_URL?.replace(/\/$/, "") || "";
 
 const CATEGORY_PRICE: Record<string, number> = {
-  "MAKEUP ARTIST":    15000,
-  "MUSIC & DJ":       25000,
-  "VENDOR":           25000,
-  "CATERER":          50000,
-  "DECOR":            75000,
-  "PHOTOGRAPHER":     75000,
+  "MAKEUP ARTIST":     15000,
+  "MEHENDI":           12000,
+  "PANDIT":            11000,
+  "ANCHOR":            15000,
+  "PHOTO BOOTH":       18000,
+  "PRINTING":          20000,
+  "CAKE & BAKERY":     20000,
+  "TROUSSEAU":         25000,
+  "FIREWORKS":         25000,
+  "MUSIC & DJ":        25000,
+  "VENDOR":            25000,
+  "BAND & BAARAT":     30000,
+  "CHOREOGRAPHER":     35000,
+  "SOUND & LIGHT":     40000,
+  "FLORIST":           45000,
+  "TRANSPORT":         45000,
+  "JEWELLERY":         50000,
+  "CATERER":           50000,
+  "CAMERA TEAM":       55000,
+  "TRAVEL":            60000,
+  "PRODUCTION":        65000,
+  "DECOR":             75000,
+  "PHOTOGRAPHER":      75000,
+  "FASHION DESIGNER":  90000,
+  "HOSPITALITY":      100000,
+  "VENUE STYLING":    100000,
   "WEDDING PLANNERS": 150000,
 };
 
@@ -33,14 +53,32 @@ const PRICE_RANGES = [
 
 function normalizeCategory(raw: string): string {
   const s = (raw || "").trim().toUpperCase();
-  if (s === "DEOCR" || s === "DECOR") return "DECOR";
+  if (s === "DEOCR" || s === "DECOR" || s === "DECORATOR") return "DECOR";
   if (s.includes("PLANNER"))          return "WEDDING PLANNERS";
-  if (s.includes("MAKE"))             return "MAKEUP ARTIST";
-  if (s.includes("PHOTO"))            return "PHOTOGRAPHER";
+  if (s.includes("MAKE") || s.includes("BRIDAL BEAUTY") || s.includes("BEAUTICI")) return "MAKEUP ARTIST";
+  if (s.includes("PHOTO BOOTH"))      return "PHOTO BOOTH";
+  if (s.includes("PHOTO") || s.includes("CINEMAT") || s.includes("VIDEOGRAPH") || s.includes("CAMERA TEAM")) return "PHOTOGRAPHER";
+  if (s.includes("VIDEO") || s.includes("FILM"))  return "CAMERA TEAM";
   if (s.includes("CATER"))            return "CATERER";
   if (s.includes("MUSIC") || s.includes("DJ") || s.includes("ENTERTAIN")) return "MUSIC & DJ";
   if (s.includes("FLOR"))             return "FLORIST";
-  if (s.includes("MEHEND"))           return "MEHENDI";
+  if (s.includes("MEHEND") || s.includes("MEHNDI") || s.includes("HENNA")) return "MEHENDI";
+  if (s.includes("CHOREO") || s.includes("DANCE") || s.includes("SANGEET")) return "CHOREOGRAPHER";
+  if (s.includes("ANCHOR") || s.includes("EMCEE") || s.includes("HOST"))    return "ANCHOR";
+  if (s.includes("SOUND") || s.includes("LIGHT") || s.includes("LIGHTING")) return "SOUND & LIGHT";
+  if (s.includes("BAND") || s.includes("BAARAT") || s.includes("BARAT") || s.includes("DHOL")) return "BAND & BAARAT";
+  if (s.includes("PANDIT") || s.includes("PRIEST") || s.includes("PUJARI") || s.includes("ASTRO")) return "PANDIT";
+  if (s.includes("CAKE") || s.includes("BAKER") || s.includes("BAKERY") || s.includes("CONFECT")) return "CAKE & BAKERY";
+  if (s.includes("JEWEL") || s.includes("JEWELLER") || s.includes("ORNAMENT")) return "JEWELLERY";
+  if (s.includes("FASHION") || s.includes("BRIDAL WEAR") || s.includes("LEHENGA") || s.includes("SHERWANI") || s.includes("DESIGNER")) return "FASHION DESIGNER";
+  if (s.includes("TRANSPORT") || s.includes("CAR") || s.includes("VEHICLE") || s.includes("HORSE") || s.includes("BUGGY") || s.includes("GHODI")) return "TRANSPORT";
+  if (s.includes("TRAVEL") || s.includes("HONEYMOON") || s.includes("TOUR"))   return "TRAVEL";
+  if (s.includes("PRINT") || s.includes("INVIT") || s.includes("STATIONER") || s.includes("CARD")) return "PRINTING";
+  if (s.includes("FIREWORK") || s.includes("PYRO"))   return "FIREWORKS";
+  if (s.includes("TROUSS"))           return "TROUSSEAU";
+  if (s.includes("PRODUCTION") || s.includes("EVENT MANAGE")) return "PRODUCTION";
+  if (s.includes("HOSPITALITY") || s.includes("ACCOMMODATION")) return "HOSPITALITY";
+  if (s.includes("VENUE STYL"))       return "VENUE STYLING";
   return s || "VENDOR";
 }
 
@@ -271,6 +309,102 @@ const CATEGORY_IMAGES: Record<string, string[]> = {
     `https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?${Q}`,
     `https://images.unsplash.com/photo-1511795409834-ef04bbd61622?${Q}`,
     `https://images.unsplash.com/photo-1518998053901-5348d3961a04?${Q}`,
+  ],
+
+  /* ── Band & Baarat ─────────────────────────────────────────────── */
+  "BAND & BAARAT": [
+    P("8673523"),
+    P("14925306"),
+    P("8942888"),
+    P("7709689"),
+    `https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?${Q}`,
+    `https://images.unsplash.com/photo-1514525253161-7a46d19cd819?${Q}`,
+    `https://images.unsplash.com/photo-1508700929628-666bc8bd84ea?${Q}`,
+    `https://images.unsplash.com/photo-1459749411175-04bf5292ceea?${Q}`,
+  ],
+
+  /* ── Pandit / Priest ───────────────────────────────────────────── */
+  "PANDIT": [
+    P("36098389", "pexels-photo-36098389/free-photo-of-traditional-indian-wedding-couple-in-vibrant-attire"),
+    P("2970287"),
+    P("3696878"),
+    P("12954013"),
+    `https://images.unsplash.com/photo-1519225421980-715cb0215aed?${Q}`,
+    `https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?${Q}`,
+    `https://images.unsplash.com/photo-1583939003579-730e3918a45a?${Q}`,
+    `https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?${Q}`,
+  ],
+
+  /* ── Cake & Bakery ─────────────────────────────────────────────── */
+  "CAKE & BAKERY": [
+    `https://images.unsplash.com/photo-1535254973040-607b474cb50d?${Q}`,
+    `https://images.unsplash.com/photo-1578985545062-69928b1d9587?${Q}`,
+    `https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?${Q}`,
+    `https://images.unsplash.com/photo-1562777717-dc6984f65a63?${Q}`,
+    `https://images.unsplash.com/photo-1488477181946-6428a0291777?${Q}`,
+    `https://images.unsplash.com/photo-1542826438-bd32f43d626f?${Q}`,
+    `https://images.unsplash.com/photo-1567521464027-f127ff144326?${Q}`,
+    `https://images.unsplash.com/photo-1519225421980-715cb0215aed?${Q}`,
+  ],
+
+  /* ── Jewellery ─────────────────────────────────────────────────── */
+  "JEWELLERY": [
+    P("17125530", "pexels-photo-17125530/free-photo-of-young-woman-in-a-glamour-makeup-look-and-traditional-jewelry"),
+    P("33343615", "pexels-photo-33343615/free-photo-of-elegant-indian-bride-in-pink-lehenga-portrait"),
+    P("33343579", "pexels-photo-33343579/free-photo-of-elegant-indian-bridal-portrait-outdoors"),
+    P("2498430"),
+    `https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?${Q}`,
+    `https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?${Q}`,
+    `https://images.unsplash.com/photo-1573408301185-9519f94815b8?${Q}`,
+    `https://images.unsplash.com/photo-1602751584552-8ba73aad10e1?${Q}`,
+  ],
+
+  /* ── Fireworks / Pyrotechnics ──────────────────────────────────── */
+  "FIREWORKS": [
+    `https://images.unsplash.com/photo-1467810563316-b5476525c0f9?${Q}`,
+    `https://images.unsplash.com/photo-1514525253161-7a46d19cd819?${Q}`,
+    `https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?${Q}`,
+    `https://images.unsplash.com/photo-1567343483886-86f71e89eb28?${Q}`,
+    `https://images.unsplash.com/photo-1519167758481-83f550bb49b3?${Q}`,
+    P("14925306"),
+    P("8942888"),
+    P("7709689"),
+  ],
+
+  /* ── Photo Booth ───────────────────────────────────────────────── */
+  "PHOTO BOOTH": [
+    `https://images.unsplash.com/photo-1530103862676-de8c9debad1d?${Q}`,
+    P("3992080"),
+    P("6304019"),
+    `https://images.unsplash.com/photo-1554048612-b6a482bc67e5?${Q}`,
+    `https://images.unsplash.com/photo-1502945015378-0e284ca1a5be?${Q}`,
+    P("35325793", "pexels-photo-35325793/free-photo-of-capturing-wedding-moments-with-a-professional-camera"),
+    `https://images.unsplash.com/photo-1606216794074-735e91aa2c92?${Q}`,
+    `https://images.unsplash.com/photo-1537633552985-df8429e8048b?${Q}`,
+  ],
+
+  /* ── Trousseau Packer ──────────────────────────────────────────── */
+  "TROUSSEAU": [
+    P("12062663"),
+    P("12796883"),
+    P("33343615", "pexels-photo-33343615/free-photo-of-elegant-indian-bride-in-pink-lehenga-portrait"),
+    P("12959396"),
+    `https://images.unsplash.com/photo-1512436991641-6745cdb1723f?${Q}`,
+    `https://images.unsplash.com/photo-1556905055-8f358a7a47b2?${Q}`,
+    `https://images.unsplash.com/photo-1467043153537-a4fba2cd39ef?${Q}`,
+    `https://images.unsplash.com/photo-1483985988355-763728e1935b?${Q}`,
+  ],
+
+  /* ── Florist ───────────────────────────────────────────────────── */
+  "FLORIST": [
+    P("2788490"),
+    P("2788492"),
+    P("1128782"),
+    P("12954013"),
+    `https://images.unsplash.com/photo-1487530811015-780fca78e90a?${Q}`,
+    `https://images.unsplash.com/photo-1490750967868-88df5691cc5d?${Q}`,
+    `https://images.unsplash.com/photo-1455659817273-f96807779a8a?${Q}`,
+    `https://images.unsplash.com/photo-1531749668029-2db88e4276c7?${Q}`,
   ],
 };
 
