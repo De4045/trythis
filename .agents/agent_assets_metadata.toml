@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "v3l3fTGNd1uOO8MU19Qh_"
+uri = "file://bookmysquad-source.zip"
+type = "unspecified"
+title = "Book My Squad — Full Source Code"
