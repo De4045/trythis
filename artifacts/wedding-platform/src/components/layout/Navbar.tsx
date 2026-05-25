@@ -131,8 +131,8 @@ export function Navbar() {
             <img
               src={bmsLogo}
               alt="Book My Squad"
-              className="h-24 w-24 object-contain flex-shrink-0"
-              style={{ filter: "drop-shadow(0 0 10px rgba(212,175,55,0.75)) drop-shadow(0 0 22px rgba(212,175,55,0.35)) brightness(1.15) saturate(1.25)" }}
+              className="h-20 w-20 object-contain flex-shrink-0"
+              style={{ filter: "drop-shadow(0 0 14px rgba(212,175,55,0.95)) drop-shadow(0 0 28px rgba(212,175,55,0.55)) brightness(1.45) saturate(1.45) contrast(1.1)" }}
             />
             <span className="font-cormorant text-3xl md:text-4xl font-semibold tracking-wide text-white hidden sm:block">
               <span className="text-primary italic">Book</span> My Squad
@@ -140,7 +140,7 @@ export function Navbar() {
           </Link>
 
           {/* Desktop Nav Links */}
-          <nav className="hidden lg:flex items-center gap-6 xl:gap-8">
+          <nav className="hidden lg:flex items-center gap-6 xl:gap-8 ml-10 xl:ml-16">
             {navLinks.map((link) => (
               <Link
                 key={link.label}

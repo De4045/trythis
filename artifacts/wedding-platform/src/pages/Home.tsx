@@ -17,7 +17,7 @@ import { ScrollProgressBar } from "@/components/ScrollProgressBar";
 
 const CITY_LIST = [
   "Agra","Alwar","Bangalore","Bareilly","Bikaner","Chennai","Dehradun",
-  "Delhi","Faridabad","Ghaziabad","Goa","Gurgaon","Hyderabad","Jaipur",
+  "Delhi","Faridabad","Ghaziabad","Goa","North Goa","South Goa","Gurgaon","Hyderabad","Jaipur",
   "Jaisalmer","Jhansi","Jodhpur","Kanpur","Leh","Lucknow","Manali",
   "Meerut","Mumbai","Noida","Prayagraj","Ramnagar","Rishikesh","Shimla","Udaipur","Varanasi",
 ];
@@ -375,12 +375,12 @@ export default function Home() {
                 <div className="absolute inset-x-0 top-0 h-[2px] opacity-0 group-hover:opacity-100 transition-opacity duration-500"
                   style={{ background: "linear-gradient(90deg, transparent, #d4af37, transparent)" }} />
                 <div className="absolute bottom-8 left-8 right-8">
-                  <span className="font-cinzel text-[9px] tracking-[0.45em] text-primary/65 uppercase block mb-2">Hotels</span>
+                  <span className="font-cinzel text-[9px] tracking-[0.45em] text-primary/65 uppercase block mb-2">5-Star Hotels</span>
                   <h3 className="font-cormorant text-[2.1rem] text-white font-semibold leading-tight mb-3">
-                    Luxury Wedding Hotels
+                    Luxury 5-Star Wedding Hotels
                   </h3>
                   <p className="font-manrope text-sm text-white/70 font-light leading-relaxed mb-5">
-                    Grand ballrooms and pool-side lawns in India's finest luxury hotel properties.
+                    Grand ballrooms, rooftop terraces and pool-side lawns in India's finest 5-star hotel properties.
                   </p>
                   <div className="flex flex-wrap gap-x-4 gap-y-1.5 mb-5">
                     {["Mumbai", "Bangalore", "Delhi", "Pune", "Hyderabad"].map(c => (
@@ -399,26 +399,26 @@ export default function Home() {
             {[
               {
                 img: "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?w=800&q=85",
-                type: "Banquet",
-                title: "Premium Banquet Venues",
+                type: "Banquet Halls",
+                title: "Premium Banquet Halls",
                 cities: ["Mumbai", "Delhi", "Jaipur"],
               },
               {
                 img: "https://images.unsplash.com/photo-1519741497674-611481863552?w=800&q=85",
-                type: "Garden",
-                title: "Marriage Garden & Lawns",
+                type: "Gardens & Lawns",
+                title: "Marriage Gardens & Lawns",
                 cities: ["Bangalore", "Pune", "Ahmedabad"],
               },
               {
                 img: "https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=800&q=85",
-                type: "Resort",
-                title: "Destination Resorts",
+                type: "Destination Resorts",
+                title: "Luxury Destination Resorts",
                 cities: ["Goa", "Udaipur", "Shimla"],
               },
               {
                 img: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800&q=85",
-                type: "Farmhouse",
-                title: "Heritage Farmhouses",
+                type: "Heritage Farmhouses",
+                title: "Royal Heritage Farmhouses",
                 cities: ["Delhi NCR", "Jaipur", "Chandigarh"],
               },
             ].map((card, i) => (
