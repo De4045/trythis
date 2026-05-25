@@ -10,6 +10,14 @@ const DISCOVER_LINKS: Record<string, string> = {
   "Photos": "/photos",
 };
 
+const TOOLS_LINKS: Record<string, string> = {
+  "Guest List Manager": "/guest-list",
+  "Budget Calculator": "/budget-calculator",
+  "Hashtag Generator": "/hashtag-generator",
+  "Virtual Try-On": "/virtual-try-on",
+  "Wedding Checklist": "/checklist",
+};
+
 const SERVICE_LINKS: Record<string, string> = {
   "Photography": "/vendors",
   "Makeup": "/vendors",
@@ -21,8 +29,8 @@ const SERVICE_LINKS: Record<string, string> = {
 const COMPANY_LINKS: Record<string, string> = {
   "About Us": "/about",
   "Careers": "/careers",
-  "Press": "/press",
-  "Contact Us": "/support",
+  "News & Press": "/news",
+  "Contact Us": "/contact",
   "Privacy Policy": "/privacy-policy",
   "Terms & Conditions": "/terms-of-service",
   "Cookie Policy": "/cookie-policy",
@@ -95,13 +103,25 @@ export function Footer() {
         </div>
 
         {/* Main links + offices grid */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-8 md:gap-10 mb-14 md:mb-20">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-8 md:gap-10 mb-14 md:mb-20">
 
           {/* Discover */}
           <div>
             <h4 className="font-cinzel text-[10px] tracking-[0.4em] text-primary/80 uppercase mb-5">Discover</h4>
             <ul className="space-y-3">
               {Object.entries(DISCOVER_LINKS).map(([label, href]) => (
+                <li key={label}>
+                  <FooterLink href={href}>{label}</FooterLink>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Planning Tools */}
+          <div>
+            <h4 className="font-cinzel text-[10px] tracking-[0.4em] text-primary/80 uppercase mb-5">Planning Tools</h4>
+            <ul className="space-y-3">
+              {Object.entries(TOOLS_LINKS).map(([label, href]) => (
                 <li key={label}>
                   <FooterLink href={href}>{label}</FooterLink>
                 </li>

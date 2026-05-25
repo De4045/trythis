@@ -16,10 +16,10 @@ import { FloatingParticles } from "@/components/FloatingParticles";
 import { ScrollProgressBar } from "@/components/ScrollProgressBar";
 
 const CITY_LIST = [
-  "North Goa","South Goa","Agra","Ahmedabad","Amritsar","Bangalore","Chandigarh",
-  "Chennai","Dehradun","Delhi","Faridabad","Ghaziabad","Hyderabad","Jaipur",
-  "Jaisalmer","Jodhpur","Kanpur","Kochi","Lucknow","Manali","Mumbai",
-  "Noida","Pondicherry","Prayagraj","Rishikesh","Shimla","Udaipur","Varanasi","Pune",
+  "Agra","Alwar","Bangalore","Bareilly","Bikaner","Chennai","Dehradun",
+  "Delhi","Faridabad","Ghaziabad","Goa","Gurgaon","Hyderabad","Jaipur",
+  "Jaisalmer","Jhansi","Jodhpur","Kanpur","Leh","Lucknow","Manali",
+  "Meerut","Mumbai","Noida","Prayagraj","Ramnagar","Rishikesh","Shimla","Udaipur","Varanasi",
 ];
 
 const SERVICE_LIST = [
@@ -1188,6 +1188,41 @@ export default function Home() {
             </div>
           </div>
         ))}
+      </section>
+
+      {/* SECTION: WEDDING PLANNING TOOLS */}
+      <section className="py-16 md:py-28 px-6 md:px-12 bg-[#050403] border-t border-white/5">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-12">
+            <p className="font-cinzel text-[11px] tracking-[0.35em] text-primary/80 uppercase mb-3">✦ Free Planning Tools ✦</p>
+            <h2 className="font-cormorant text-4xl md:text-5xl text-white font-light mb-3">
+              Plan Every Detail of Your <span className="text-primary italic">Dream Wedding</span>
+            </h2>
+            <p className="font-manrope text-white/40 text-sm max-w-xl mx-auto">
+              Free tools to help you stay organised — from guest lists to budget tracking and personalised hashtags.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {[
+              { href: "/guest-list", emoji: "👥", title: "Guest List Manager", desc: "Track invitations, RSVPs & plus-ones in one place" },
+              { href: "/budget-calculator", emoji: "💰", title: "Budget Calculator", desc: "Plan every rupee across all wedding categories" },
+              { href: "/hashtag-generator", emoji: "#", title: "Hashtag Generator", desc: "Create the perfect personalised wedding hashtag" },
+              { href: "/virtual-try-on", emoji: "👗", title: "Virtual Try-On", desc: "Visualise bridal outfits, sherwanis & jewellery" },
+              { href: "/checklist", emoji: "✅", title: "Wedding Checklist", desc: "Month-by-month checklist to keep you on track" },
+              { href: "/about", emoji: "🏛", title: "About Us", desc: "Our story, mission and the team behind BMS" },
+              { href: "/news", emoji: "📰", title: "News & Press", desc: "Industry insights and platform updates" },
+              { href: "/careers", emoji: "💼", title: "Careers", desc: "Join the team building India's wedding platform" },
+            ].map(tool => (
+              <Link key={tool.href} href={tool.href}>
+                <div className="group bg-white/[0.03] border border-white/10 hover:border-primary/40 rounded-xl p-5 cursor-pointer transition-all duration-300 hover:bg-white/[0.06]">
+                  <div className="text-3xl mb-3">{tool.emoji}</div>
+                  <h3 className="font-cinzel text-sm text-white mb-2 group-hover:text-primary transition-colors">{tool.title}</h3>
+                  <p className="font-manrope text-white/40 text-xs leading-relaxed">{tool.desc}</p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
       </section>
 
       {/* SECTION 11: VENDOR CTA */}

@@ -40,7 +40,15 @@ const VendorPortal     = lazy(() => import("@/pages/portal/VendorPortal"));
 const VenuePortal      = lazy(() => import("@/pages/portal/VenuePortal"));
 const Profile          = lazy(() => import("@/pages/portal/Profile"));
 const SavedFavorites   = lazy(() => import("@/pages/portal/SavedFavorites"));
-const Checklist        = lazy(() => import("@/pages/Checklist"));
+const Checklist          = lazy(() => import("@/pages/Checklist"));
+const GuestList          = lazy(() => import("@/pages/GuestList"));
+const BudgetCalculator   = lazy(() => import("@/pages/BudgetCalculator"));
+const HashtagGenerator   = lazy(() => import("@/pages/HashtagGenerator"));
+const VirtualTryOn       = lazy(() => import("@/pages/VirtualTryOn"));
+const About              = lazy(() => import("@/pages/About"));
+const Contact            = lazy(() => import("@/pages/Contact"));
+const News               = lazy(() => import("@/pages/News"));
+const Careers            = lazy(() => import("@/pages/Careers"));
 
 function PageLoader() {
   return <div className="fixed inset-0 bg-[#080604]" />;
@@ -76,6 +84,14 @@ function Router() {
       <Route path="/events" component={EventPortfolio} />
       <Route path="/events/:slug" component={CaseStudy} />
       <Route path="/checklist" component={Checklist} />
+      <Route path="/guest-list" component={GuestList} />
+      <Route path="/budget-calculator" component={BudgetCalculator} />
+      <Route path="/hashtag-generator" component={HashtagGenerator} />
+      <Route path="/virtual-try-on" component={VirtualTryOn} />
+      <Route path="/about" component={About} />
+      <Route path="/contact" component={Contact} />
+      <Route path="/news" component={News} />
+      <Route path="/careers" component={Careers} />
       <Route path="/vendors/:city" component={CityLanding} />
       <Route path="/demo/vendor-portal" component={VendorPortalDemo} />
       <Route path="/demo/booking-payment" component={BookingPaymentDemo} />
