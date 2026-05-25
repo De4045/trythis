@@ -480,32 +480,40 @@ export default function Vendors() {
   const [showCompare, setShowCompare]   = useState(false);
   const [selected, setSelected]         = useState<VendorLike | null>(null);
 
-  // Load vendor data from Excel or fallback to API/static data
+  // Load vendor data — always merges all sources so new categories are visible
   useEffect(() => {
     let active = true;
     const loadVendors = async () => {
+      const collected: Vendor[] = [];
+      const seen = new Set<string>();
+
+      const merge = (list: Vendor[]) => {
+        for (const v of list) {
+          const key = `${(v.name || "").toLowerCase().trim()}||${(v.city || "").toLowerCase().trim()}`;
+          if (!seen.has(key)) {
+            seen.add(key);
+            collected.push(v);
+          }
+        }
+      };
+
+      // 1. Excel file (highest fidelity)
       try {
         const excelVendors = await loadVendorDataFromExcel(`${BASE}/excel/vendors.xlsx`);
-        if (active && excelVendors.length > 0) {
-          setVendors(excelVendors);
-          return;
-        }
-      } catch {
-        // fallback
-      }
+        if (excelVendors.length > 0) merge(excelVendors);
+      } catch { /* skip */ }
 
+      // 2. API (may have additional/updated entries)
       try {
         const response = await fetch(`${BASE}/api/vendors`, { credentials: "include" });
         const data = await response.json();
-        if (active && Array.isArray(data?.vendors) && data.vendors.length > 0) {
-          setVendors(data.vendors);
-          return;
-        }
-      } catch {
-        // ignore
-      }
+        if (Array.isArray(data?.vendors) && data.vendors.length > 0) merge(data.vendors);
+      } catch { /* skip */ }
 
-      if (active) setVendors(STATIC_VENDORS);
+      // 3. Static data (always merged — contains new categories not in Excel/API)
+      merge(STATIC_VENDORS);
+
+      if (active) setVendors(collected.length > 0 ? collected : STATIC_VENDORS);
     };
     loadVendors();
     return () => { active = false; };
