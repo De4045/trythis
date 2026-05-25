@@ -329,8 +329,9 @@ export function Navbar() {
 
             <Link
               href="/list-your-business"
-              className="hidden lg:block font-cinzel text-[11px] tracking-[0.15em] uppercase bg-primary text-black px-6 py-3 hover:bg-primary/85 transition-colors font-bold"
+              className="hidden lg:flex items-center gap-2 font-cinzel text-[10px] tracking-[0.28em] uppercase border border-primary/70 text-primary px-5 py-2.5 hover:bg-primary hover:text-black hover:border-primary transition-all duration-300 group whitespace-nowrap"
             >
+              <span className="opacity-60 group-hover:opacity-100 transition-opacity text-[8px]">✦</span>
               List Business
             </Link>
 
