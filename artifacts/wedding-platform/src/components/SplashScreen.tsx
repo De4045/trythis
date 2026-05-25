@@ -10,8 +10,8 @@ export function SplashScreen({ onComplete }: Props) {
   const [exiting, setExiting] = useState(false);
 
   useEffect(() => {
-    const exitTimer  = setTimeout(() => setExiting(true), 1700);
-    const doneTimer  = setTimeout(() => onComplete(),     2200);
+    const exitTimer = setTimeout(() => setExiting(true), 2000);
+    const doneTimer = setTimeout(() => onComplete(), 2650);
     return () => { clearTimeout(exitTimer); clearTimeout(doneTimer); };
   }, [onComplete]);
 
@@ -22,21 +22,21 @@ export function SplashScreen({ onComplete }: Props) {
           key="splash"
           initial={{ opacity: 1 }}
           exit={{ opacity: 0, scale: 1.04 }}
-          transition={{ duration: 0.65 }}
+          transition={{ duration: 0.7 }}
           className="fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden select-none"
-          style={{ background: "radial-gradient(ellipse at 50% 42%, #140d04 0%, #080604 60%)" }}
+          style={{ background: "radial-gradient(ellipse at 50% 42%, #180e05 0%, #070503 65%)" }}
         >
-          {/* Ambient gold glow behind logo */}
+          {/* Ambient gold glow */}
           <motion.div
             initial={{ opacity: 0, scale: 0.4 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1.6, ease: "easeOut" }}
+            transition={{ duration: 1.8, ease: "easeOut" }}
             className="absolute pointer-events-none"
             style={{
-              width: 640,
-              height: 640,
+              width: 700,
+              height: 700,
               borderRadius: "50%",
-              background: "radial-gradient(circle, rgba(212,175,55,0.09) 0%, transparent 70%)",
+              background: "radial-gradient(circle, rgba(212,175,55,0.11) 0%, transparent 68%)",
             }}
           />
 
@@ -44,15 +44,15 @@ export function SplashScreen({ onComplete }: Props) {
           <motion.div
             initial={{ scaleX: 0, opacity: 0 }}
             animate={{ scaleX: 1, opacity: 1 }}
-            transition={{ duration: 0.9, delay: 0.15 }}
+            transition={{ duration: 1.0, delay: 0.1 }}
             className="absolute"
             style={{
-              top: "calc(50% - 110px)",
+              top: "calc(50% - 126px)",
               left: "50%",
               transform: "translateX(-50%)",
-              width: 360,
+              width: 380,
               height: 1,
-              background: "linear-gradient(90deg, transparent 0%, rgba(212,175,55,0.6) 30%, #d4af37 50%, rgba(212,175,55,0.6) 70%, transparent 100%)",
+              background: "linear-gradient(90deg, transparent 0%, rgba(212,175,55,0.55) 30%, #d4af37 50%, rgba(212,175,55,0.55) 70%, transparent 100%)",
             }}
           />
 
@@ -60,105 +60,116 @@ export function SplashScreen({ onComplete }: Props) {
           <motion.div
             initial={{ scaleX: 0, opacity: 0 }}
             animate={{ scaleX: 1, opacity: 1 }}
-            transition={{ duration: 0.9, delay: 0.25 }}
+            transition={{ duration: 1.0, delay: 0.2 }}
             className="absolute"
             style={{
-              top: "calc(50% + 110px)",
+              top: "calc(50% + 126px)",
               left: "50%",
               transform: "translateX(-50%)",
-              width: 360,
+              width: 380,
               height: 1,
-              background: "linear-gradient(90deg, transparent 0%, rgba(212,175,55,0.6) 30%, #d4af37 50%, rgba(212,175,55,0.6) 70%, transparent 100%)",
+              background: "linear-gradient(90deg, transparent 0%, rgba(212,175,55,0.55) 30%, #d4af37 50%, rgba(212,175,55,0.55) 70%, transparent 100%)",
             }}
           />
 
+          {/* EST. 2024 header */}
+          <motion.p
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.5 }}
+            className="absolute font-cinzel text-center"
+            style={{
+              top: "calc(50% - 108px)",
+              left: "50%",
+              transform: "translateX(-50%)",
+              fontSize: 11,
+              letterSpacing: "0.45em",
+              color: "rgba(212,175,55,0.80)",
+              whiteSpace: "nowrap",
+            }}
+          >
+            ✦&nbsp;&nbsp;EST. 2024&nbsp;&nbsp;✦
+          </motion.p>
+
           {/* Corner ornaments */}
           {[
-            { top: "calc(50% - 118px)", left: "calc(50% - 188px)" },
-            { top: "calc(50% - 118px)", left: "calc(50% + 182px)" },
-            { top: "calc(50% + 104px)", left: "calc(50% - 188px)" },
-            { top: "calc(50% + 104px)", left: "calc(50% + 182px)" },
+            { top: "calc(50% - 134px)", left: "calc(50% - 200px)" },
+            { top: "calc(50% - 134px)", left: "calc(50% + 196px)" },
+            { top: "calc(50% + 118px)", left: "calc(50% - 200px)" },
+            { top: "calc(50% + 118px)", left: "calc(50% + 196px)" },
           ].map((pos, i) => (
             <motion.span
               key={i}
               initial={{ opacity: 0, scale: 0 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.4, delay: 0.6 + i * 0.05 }}
+              transition={{ duration: 0.4, delay: 0.55 + i * 0.05 }}
               className="absolute font-cinzel"
-              style={{ ...pos, color: "rgba(212,175,55,0.55)", fontSize: 10, lineHeight: 1 }}
+              style={{ ...pos, color: "rgba(212,175,55,0.6)", fontSize: 10, lineHeight: 1 }}
             >
               ✦
             </motion.span>
           ))}
 
           {/* Main content column */}
-          <div className="relative flex flex-col items-center gap-5">
+          <div className="relative flex flex-col items-center gap-4">
 
             {/* Logo mark */}
             <motion.img
               src={bmsLogo}
               alt="Book My Squad"
-              initial={{ scale: 0.5, opacity: 0 }}
+              initial={{ scale: 0.55, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 0.75, delay: 0.3 }}
+              transition={{ duration: 0.8, delay: 0.25 }}
               className="object-contain"
               style={{
-                width: 88,
-                height: 88,
-                filter: "drop-shadow(0 0 24px rgba(212,175,55,0.55)) drop-shadow(0 0 8px rgba(212,175,55,0.35))",
+                width: 100,
+                height: 100,
+                filter: "drop-shadow(0 0 28px rgba(212,175,55,0.70)) drop-shadow(0 0 10px rgba(212,175,55,0.45)) brightness(1.3) saturate(1.3)",
               }}
             />
 
-            {/* Brand name */}
+            {/* Brand name — BOOK MY SQUAD */}
             <motion.h1
-              initial={{ opacity: 0, y: 14 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.7 }}
-              className="font-cormorant font-semibold leading-none text-center"
-              style={{ fontSize: "clamp(38px, 6vw, 64px)" }}
+              transition={{ duration: 0.7, delay: 0.65 }}
+              className="font-cinzel font-bold text-center tracking-widest"
+              style={{
+                fontSize: "clamp(26px, 4.5vw, 48px)",
+                letterSpacing: "0.22em",
+                color: "#ffffff",
+                textShadow: "0 0 40px rgba(212,175,55,0.35), 0 2px 4px rgba(0,0,0,0.6)",
+              }}
             >
-              <span className="text-white">Book </span>
-              <span style={{
-                color: "#d4af37",
-                fontStyle: "italic",
-                textShadow: "0 0 50px rgba(212,175,55,0.45), 0 0 100px rgba(212,175,55,0.20)",
-              }}>
-                My Squad
-              </span>
+              BOOK MY SQUAD
             </motion.h1>
 
-            {/* Centre ornament */}
+            {/* Divider ornament */}
             <motion.div
               initial={{ opacity: 0, scaleX: 0 }}
               animate={{ opacity: 1, scaleX: 1 }}
-              transition={{ duration: 0.55, delay: 1.05 }}
+              transition={{ duration: 0.5, delay: 1.05 }}
               className="flex items-center gap-3"
             >
-              <div style={{
-                width: 56, height: 1,
-                background: "linear-gradient(90deg, transparent, #d4af37)",
-              }} />
-              <span style={{ color: "#d4af37", fontSize: 11 }}>✦</span>
-              <div style={{
-                width: 56, height: 1,
-                background: "linear-gradient(90deg, #d4af37, transparent)",
-              }} />
+              <div style={{ width: 48, height: 1, background: "linear-gradient(90deg, transparent, rgba(212,175,55,0.8))" }} />
+              <span style={{ color: "rgba(212,175,55,0.85)", fontSize: 9 }}>✦</span>
+              <div style={{ width: 48, height: 1, background: "linear-gradient(90deg, rgba(212,175,55,0.8), transparent)" }} />
             </motion.div>
 
-            {/* Tagline */}
+            {/* Tagline — PREMIUM EVENT PLANNING */}
             <motion.p
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ duration: 0.7, delay: 1.25 }}
+              transition={{ duration: 0.8, delay: 1.2 }}
               className="font-cinzel text-center"
               style={{
                 fontSize: 10,
-                letterSpacing: "0.42em",
+                letterSpacing: "0.5em",
                 textTransform: "uppercase",
-                color: "rgba(212,175,55,0.60)",
+                color: "rgba(212,175,55,0.85)",
               }}
             >
-              India's Finest Event Planning Platform
+              PREMIUM EVENT PLANNING
             </motion.p>
 
             {/* Loading bar */}
@@ -167,20 +178,20 @@ export function SplashScreen({ onComplete }: Props) {
               animate={{ opacity: 1 }}
               transition={{ delay: 1.5, duration: 0.3 }}
               style={{
-                width: 160,
+                width: 140,
                 height: 1,
-                background: "rgba(255,255,255,0.07)",
-                marginTop: 8,
+                background: "rgba(255,255,255,0.08)",
+                marginTop: 10,
                 overflow: "hidden",
               }}
             >
               <motion.div
                 initial={{ scaleX: 0, transformOrigin: "left center" }}
                 animate={{ scaleX: 1 }}
-                transition={{ duration: 1.1, delay: 1.55, ease: "linear" }}
+                transition={{ duration: 1.3, delay: 1.55, ease: "linear" }}
                 style={{
                   height: "100%",
-                  background: "linear-gradient(90deg, rgba(212,175,55,0.4), #d4af37, rgba(212,175,55,0.4))",
+                  background: "linear-gradient(90deg, rgba(212,175,55,0.35), #d4af37, rgba(212,175,55,0.35))",
                 }}
               />
             </motion.div>
