@@ -648,9 +648,19 @@ export default function Vendors() {
         {/* Sticky Toolbar */}
         <div className="sticky top-16 z-40 bg-[#080604]/95 backdrop-blur-xl border-b border-white/10">
           <div className="py-4 px-6 md:px-12 flex flex-col md:flex-row items-center justify-between gap-4">
-            <div className="font-manrope text-sm text-white/50 font-light shrink-0">
-              Showing <span className="text-primary font-semibold">{filtered.length}</span>
-              <span className="text-white/30"> / {vendors.length}</span> vendors
+            <div className="flex items-center gap-3 shrink-0">
+              <span className="font-manrope text-sm text-white/50 font-light">
+                Showing <span className="text-primary font-semibold">{filtered.length}</span>
+                <span className="text-white/30"> / {vendors.length}</span> vendors
+              </span>
+              <button
+                onClick={exportToCSV}
+                title={`Export ${filtered.length} vendors as CSV`}
+                className="flex items-center gap-1.5 px-3 py-1.5 border border-primary/40 text-primary/80 hover:bg-primary hover:text-black hover:border-primary transition-all duration-300 font-cinzel text-[9px] tracking-[0.18em] uppercase whitespace-nowrap group"
+              >
+                <Download className="w-3 h-3 group-hover:scale-110 transition-transform" />
+                <span>Export CSV</span>
+              </button>
             </div>
             <div className="flex flex-wrap w-full md:w-auto items-center gap-3">
               <div className="relative w-full md:w-56 bg-white/[0.04] border border-white/10 rounded-sm overflow-hidden">
@@ -696,15 +706,6 @@ export default function Vendors() {
                 <ChevronDown className="w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 text-white/40 pointer-events-none" />
               </div>
 
-              {/* Export CSV */}
-              <button
-                onClick={exportToCSV}
-                title={`Export ${filtered.length} vendors as CSV`}
-                className="flex items-center gap-2 px-4 py-2.5 border border-primary/40 text-primary/80 hover:bg-primary hover:text-black hover:border-primary transition-all duration-300 font-cinzel text-[10px] tracking-[0.2em] uppercase whitespace-nowrap shrink-0 group"
-              >
-                <Download className="w-3.5 h-3.5 group-hover:scale-110 transition-transform" />
-                <span className="hidden sm:inline">Export CSV</span>
-              </button>
             </div>
           </div>
           <AnimatePresence>
