@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import bmsLogo from "@assets/image_1779796514258.png";
+import bmsLogo from "@assets/image_1779796530645.png";
 
 interface Props {
   onComplete: () => void;
