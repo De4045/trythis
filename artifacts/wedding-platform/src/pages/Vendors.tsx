@@ -765,16 +765,21 @@ export default function Vendors() {
                         loading="lazy"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-[#1a1510] via-[#1a1510]/20 to-transparent" />
+                      {/* Infinity Eventz featured banner */}
+                      {isInfinity && (
+                        <div className="absolute top-0 left-0 right-0 z-10 flex items-center justify-center gap-1.5 py-1.5 bg-gradient-to-r from-[#a07830]/90 via-[#d4af37]/95 to-[#a07830]/90 backdrop-blur-sm shadow-[0_2px_16px_rgba(212,175,55,0.5)]">
+                          <Star className="w-2.5 h-2.5 fill-black text-black shrink-0" />
+                          <span className="font-cinzel text-[8px] tracking-[0.35em] text-black font-black uppercase">Featured Partner</span>
+                          <Star className="w-2.5 h-2.5 fill-black text-black shrink-0" />
+                        </div>
+                      )}
                       {/* Category badge */}
-                      <div className="absolute top-3 left-3">
+                      <div className={`absolute ${isInfinity ? "top-8" : "top-3"} left-3`}>
                         <div className="font-cinzel text-[8px] uppercase tracking-[0.2em] font-bold px-2 py-1 bg-[#0d0a07]/80 backdrop-blur-sm"
                           style={{ color: accentColor, border: `1px solid ${accentColor}40` }}>{cat}</div>
                       </div>
-                      {/* Heart + featured badge */}
-                      <div className="absolute top-3 right-3 flex items-center gap-2">
-                        {isInfinity && (
-                          <div className="font-cinzel text-[7px] tracking-[0.2em] uppercase px-2 py-1 bg-primary text-black font-bold">Featured</div>
-                        )}
+                      {/* Heart + compare */}
+                      <div className={`absolute ${isInfinity ? "top-8" : "top-3"} right-3 flex items-center gap-2`}>
                         <button
                           onClick={e => { e.stopPropagation(); toggle({ id: slId, type: "vendor", name: vendor.name, city: vendor.city, category: cat }); }}
                           className={`w-7 h-7 flex items-center justify-center bg-[#0d0a07]/70 backdrop-blur-sm rounded-sm transition-all ${isSlisted ? "text-primary" : "text-white/50 hover:text-primary/70"}`}

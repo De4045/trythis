@@ -2,7 +2,7 @@ import { useState, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
-import { MapPin, Phone, Users, Bed, Search, ChevronDown, X, ArrowUpDown, UtensilsCrossed, Heart, Lock, BadgeCheck, Map as MapIcon, LayoutGrid } from "lucide-react";
+import { MapPin, Phone, Users, Bed, Search, ChevronDown, X, ArrowUpDown, UtensilsCrossed, Heart, Lock, BadgeCheck, Map as MapIcon, LayoutGrid, Star } from "lucide-react";
 import { VenueMap, type MapVenue } from "@/components/VenueMap";
 import { useMeta } from "@/hooks/useMeta";
 import { VenueDetailModal } from "@/components/VenueDetailModal";
@@ -318,6 +318,7 @@ export default function Venues() {
                 const hasPerson  = !!venue.concerned_person_name;
                 const slId       = `venue-${venue.property_name}-${venue.city_sheet}`;
                 const isSlisted  = has(slId);
+                const isInfinity = (venue.property_name || "").toLowerCase().includes("infinity eventz");
 
                 const cardImg = getVenueCardImg(venue.property_name, typeKey);
 
@@ -331,6 +332,7 @@ export default function Venues() {
                     transition={{ delay: Math.min(idx * 0.03, 0.25), duration: 0.4 }}
                     onClick={() => { setSelected(venue); trackRecentView({ type: "venue", name: venue.property_name, city: venue.city_sheet || "", venueType: venue.type }); }}
                     className="bg-[#1a1510] border border-white/5 rounded-sm overflow-hidden flex flex-col group hover:border-primary/40 transition-all duration-500 hover:-translate-y-1 hover:shadow-[0_10px_30px_rgba(0,0,0,0.5)] cursor-pointer"
+                    style={isInfinity ? { borderColor: "rgba(212,175,55,0.3)", boxShadow: "0 4px 24px rgba(212,175,55,0.08)" } : {}}
                   >
                     <div className="relative h-44 overflow-hidden">
                       <img
@@ -340,6 +342,14 @@ export default function Venues() {
                         loading="lazy"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-[#1a1510] via-[#1a1510]/30 to-transparent" />
+                      {/* Infinity Eventz featured banner */}
+                      {isInfinity && (
+                        <div className="absolute top-0 left-0 right-0 z-10 flex items-center justify-center gap-1.5 py-1.5 bg-gradient-to-r from-[#a07830]/90 via-[#d4af37]/95 to-[#a07830]/90 backdrop-blur-sm shadow-[0_2px_16px_rgba(212,175,55,0.5)]">
+                          <Star className="w-2.5 h-2.5 fill-black text-black shrink-0" />
+                          <span className="font-cinzel text-[8px] tracking-[0.35em] text-black font-black uppercase">Featured Partner</span>
+                          <Star className="w-2.5 h-2.5 fill-black text-black shrink-0" />
+                        </div>
+                      )}
                       <div className="absolute bottom-3 left-3">
                         <span
                           className="font-cinzel text-[9px] uppercase tracking-[0.2em] font-bold px-2 py-1 rounded-sm bg-black/60 border border-white/10 backdrop-blur-sm"
