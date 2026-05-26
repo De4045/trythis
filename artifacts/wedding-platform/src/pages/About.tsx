@@ -63,32 +63,6 @@ export default function About() {
         </div>
       </section>
 
-      {/* Founder Story */}
-      <section className="py-20 px-4">
-        <div className="max-w-5xl mx-auto grid md:grid-cols-2 gap-12 items-center">
-          <motion.div initial={{ opacity: 0, x: -30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}>
-            <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=600&q=80"
-              alt="Namrata Muralidharan" className="rounded-2xl w-full object-cover aspect-[4/5]" />
-          </motion.div>
-          <motion.div initial={{ opacity: 0, x: 30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}>
-            <p className="text-[#c9a96e] font-light tracking-widest uppercase text-xs mb-3">Founder's Note</p>
-            <h2 className="font-cinzel text-3xl text-white mb-5">A Wedding Planner Who Became a Platform Builder</h2>
-            <div className="space-y-4 text-white/60 text-sm leading-relaxed">
-              <p>
-                After planning over 200 weddings across India, I kept seeing the same problem repeat itself: couples were overwhelmed, vendors were underserved, and the entire booking process was built on WhatsApp forwards and blind referrals.
-              </p>
-              <p>
-                I started Book My Squad in 2024 with a simple goal — bring transparency, trust and technology to the most emotional purchase a family will ever make.
-              </p>
-              <p>
-                Today, BMS connects thousands of couples with India's finest wedding professionals, from palace venues in Rajasthan to boutique photographers in Goa.
-              </p>
-            </div>
-            <p className="mt-5 font-cormorant text-xl text-[#c9a96e] italic">— Namrata Muralidharan, Founder & CEO</p>
-          </motion.div>
-        </div>
-      </section>
-
       {/* Values */}
       <section className="py-20 px-4 bg-white/[0.02]">
         <div className="max-w-5xl mx-auto">
