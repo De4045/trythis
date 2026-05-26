@@ -8,6 +8,7 @@ import { ChatBot } from "@/components/ChatBot";
 import { SplashScreen } from "@/components/SplashScreen";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { PageTransition } from "@/components/PageTransition";
+import { BackToTop } from "@/components/BackToTop";
 import { AuthProvider } from "@/context/AuthContext";
 import { ShortlistProvider } from "@/context/ShortlistContext";
 import { ComparisonProvider } from "@/context/ComparisonContext";
@@ -128,6 +129,7 @@ function App() {
                       <Router />
                     </Suspense>
                     <ChatBot />
+                    <BackToTop />
                     <MobileBottomNav />
                   </WouterRouter>
                 </SmoothScroll>
