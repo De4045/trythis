@@ -19,32 +19,32 @@ const TOOLS_LINKS: Record<string, string> = {
 };
 
 const SERVICE_LINKS: Record<string, string> = {
-  "Photography": "/vendors",
-  "Makeup": "/vendors",
-  "Catering": "/vendors",
-  "Decorator": "/vendors",
-  "Entertainment": "/vendors",
+  "Photography":  "/vendors?category=PHOTOGRAPHER",
+  "Makeup":       "/vendors?category=MAKEUP+ARTIST",
+  "Catering":     "/vendors?category=CATERER",
+  "Decorator":    "/vendors?category=DECOR",
+  "Entertainment":"/vendors?category=MUSIC+%26+DJ",
 };
 
 const COMPANY_LINKS: Record<string, string> = {
-  "About Us": "/about",
-  "Careers": "/careers",
-  "News & Press": "/news",
-  "Contact Us": "/contact",
-  "Privacy Policy": "/privacy-policy",
-  "Terms & Conditions": "/terms-of-service",
-  "Cookie Policy": "/cookie-policy",
+  "About Us":          "/about",
+  "Careers":           "/careers",
+  "News & Press":      "/news",
+  "Contact Us":        "/contact-us",
+  "Privacy Policy":    "/privacy-policy",
+  "Terms & Conditions":"/terms-of-service",
+  "Cookie Policy":     "/cookie-policy",
 };
 
 const CITY_LINKS: Record<string, string> = {
-  "Mumbai": "/venues",
-  "Delhi": "/venues",
-  "Jaipur": "/venues",
-  "Goa": "/venues",
-  "Udaipur": "/venues",
-  "Bangalore": "/venues",
-  "Hyderabad": "/venues",
-  "Kolkata": "/venues",
+  "Mumbai":    "/venues?city=Mumbai",
+  "Delhi":     "/venues?city=Delhi",
+  "Jaipur":    "/venues?city=Jaipur",
+  "Goa":       "/venues?city=Goa",
+  "Udaipur":   "/venues?city=Udaipur",
+  "Bangalore": "/venues?city=Bangalore",
+  "Hyderabad": "/venues?city=Hyderabad",
+  "Kolkata":   "/venues?city=Kolkata",
 };
 
 const SOCIAL = [
