@@ -140,7 +140,7 @@ export function Navbar() {
           </Link>
 
           {/* Desktop Nav Links */}
-          <nav className="hidden lg:flex items-center gap-6 xl:gap-8 ml-24 xl:ml-32 mr-10 xl:mr-16">
+          <nav className="hidden lg:flex items-center gap-6 xl:gap-8 ml-24 xl:ml-32">
             {navLinks.map((link) => (
               <Link
                 key={link.label}
@@ -153,7 +153,7 @@ export function Navbar() {
           </nav>
 
           {/* Right Actions */}
-          <div className="flex items-center gap-3 md:gap-4">
+          <div className="flex items-center gap-3 md:gap-4 flex-shrink-0">
             <button
               onClick={openSearch}
               className="hidden md:flex text-white/70 hover:text-primary transition-colors p-1"
