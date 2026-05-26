@@ -163,7 +163,12 @@ export default function Venues() {
       case "cap-low":    list = [...list].sort((a, b) => Number(a.max_banquet_capacity || 0) - Number(b.max_banquet_capacity || 0)); break;
       case "rooms-high": list = [...list].sort((a, b) => Number(b.max_rooms || 0) - Number(a.max_rooms || 0)); break;
     }
-    return list;
+    const isInfinityEntry = (v: typeof list[0]) =>
+      (v.property_name || "").toLowerCase().includes("infinity eventz") ||
+      (v.location || "").toLowerCase().includes("infinity eventz");
+    const pinned = list.filter(isInfinityEntry);
+    const rest   = list.filter(v => !isInfinityEntry(v));
+    return [...pinned, ...rest];
   }, [venues, search, cityFilter, typeFilter, sortBy]);
 
   const activeFilters: { label: string; clear: () => void }[] = [];

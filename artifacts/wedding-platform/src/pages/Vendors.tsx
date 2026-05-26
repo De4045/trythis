@@ -586,7 +586,12 @@ export default function Vendors() {
       case "city":     list = [...list].sort((a, b) => (a.city || "").localeCompare(b.city || "")); break;
       case "rating":   list = [...list].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0)); break;
     }
-    return list;
+    const isInfinityEntry = (v: Vendor) =>
+      v.name?.toLowerCase().includes("infinity eventz") ||
+      (v.company || "").toLowerCase().includes("infinity eventz");
+    const pinned = list.filter(isInfinityEntry);
+    const rest   = list.filter(v => !isInfinityEntry(v));
+    return [...pinned, ...rest];
   }, [vendors, search, filterCategory, cityFilter, sortBy, priceFilter]);
 
   const activeFilters: { label: string; clear: () => void }[] = [];
