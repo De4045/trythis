@@ -140,7 +140,7 @@ export function Navbar() {
           </Link>
 
           {/* Desktop Nav Links */}
-          <nav className="hidden lg:flex items-center gap-6 xl:gap-8 ml-24 xl:ml-32 mr-8 xl:mr-12">
+          <nav className="hidden lg:flex flex-1 items-center justify-center gap-6 xl:gap-8 px-8">
             {navLinks.map((link) => (
               <Link
                 key={link.label}
