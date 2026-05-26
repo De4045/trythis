@@ -2,7 +2,7 @@ import { useState, useMemo, useEffect } from "react";
 import { useMeta } from "@/hooks/useMeta";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
-import { Search, MapPin, ChevronDown, ArrowRight, ArrowUpDown, Phone, Building2, X, Heart, Star, Lock, BadgeCheck, Scale, Download } from "lucide-react";
+import { Search, MapPin, ChevronDown, ArrowRight, ArrowUpDown, Phone, Building2, X, Heart, Star, Lock, BadgeCheck, Scale } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { type Vendor, VENDORS as STATIC_VENDORS } from "@/data/vendors";
 import { VendorDetailModal, type VendorLike } from "@/components/VendorDetailModal";
@@ -481,26 +481,6 @@ export default function Vendors() {
   const [showCompare, setShowCompare]   = useState(false);
   const [selected, setSelected]         = useState<VendorLike | null>(null);
 
-  const exportToCSV = () => {
-    const headers = ["Name", "Category", "City", "State", "Contact", "Company"];
-    const rows = filtered.map(v => [
-      v.name ?? "",
-      normalizeCategory(v.category) ?? "",
-      v.city ?? "",
-      v.state ?? "",
-      v.contact ?? "",
-      v.company ?? "",
-    ].map(cell => `"${String(cell).replace(/"/g, '""')}"`));
-    const csv = [headers.join(","), ...rows.map(r => r.join(","))].join("\n");
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const url  = URL.createObjectURL(blob);
-    const a    = document.createElement("a");
-    a.href     = url;
-    a.download = `bookmysquad-vendors${filterCategory ? `-${filterCategory.toLowerCase()}` : ""}${cityFilter ? `-${cityFilter.toLowerCase()}` : ""}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
   // Load vendor data — always merges all sources so new categories are visible
   useEffect(() => {
     let active = true;
@@ -648,19 +628,9 @@ export default function Vendors() {
         {/* Sticky Toolbar */}
         <div className="sticky top-16 z-40 bg-[#080604]/95 backdrop-blur-xl border-b border-white/10">
           <div className="py-4 px-6 md:px-12 flex flex-col md:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-3 shrink-0">
-              <span className="font-manrope text-sm text-white/50 font-light">
-                Showing <span className="text-primary font-semibold">{filtered.length}</span>
-                <span className="text-white/30"> / {vendors.length}</span> vendors
-              </span>
-              <button
-                onClick={exportToCSV}
-                title={`Export ${filtered.length} vendors as CSV`}
-                className="flex items-center gap-1.5 px-3 py-1.5 border border-primary/40 text-primary/80 hover:bg-primary hover:text-black hover:border-primary transition-all duration-300 font-cinzel text-[9px] tracking-[0.18em] uppercase whitespace-nowrap group"
-              >
-                <Download className="w-3 h-3 group-hover:scale-110 transition-transform" />
-                <span>Export CSV</span>
-              </button>
+            <div className="font-manrope text-sm text-white/50 font-light shrink-0">
+              Showing <span className="text-primary font-semibold">{filtered.length}</span>
+              <span className="text-white/30"> / {vendors.length}</span> vendors
             </div>
             <div className="flex flex-wrap w-full md:w-auto items-center gap-3">
               <div className="relative w-full md:w-56 bg-white/[0.04] border border-white/10 rounded-sm overflow-hidden">
