@@ -218,7 +218,7 @@ export default function Home() {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1, delay: 0.6 }}
-            className="text-white text-sm sm:text-base md:text-lg font-light max-w-xs sm:max-w-md md:max-w-xl mx-auto mb-8 md:mb-12 tracking-wide drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] px-2"
+            className="text-white text-base sm:text-xl md:text-2xl font-light max-w-xs sm:max-w-md md:max-w-xl mx-auto mb-8 md:mb-12 tracking-wide drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] px-2"
             style={{
               fontFamily: "'Gabriola', 'Cormorant Garamond', serif",
               textShadow: '0 2px 18px rgba(0,0,0,0.9), 0 0 18px rgba(212,175,55,0.30)',
