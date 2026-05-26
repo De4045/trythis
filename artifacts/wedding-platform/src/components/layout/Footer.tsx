@@ -1,6 +1,6 @@
 import { Link } from "wouter";
 import { Facebook, Instagram, Twitter, Youtube, MapPin, Phone, AlertCircle } from "lucide-react";
-import bmsLogo from "@assets/image_1779796435133.png";
+import bmsLogo from "@assets/image_1779796514258.png";
 
 const DISCOVER_LINKS: Record<string, string> = {
   "Venues": "/venues",

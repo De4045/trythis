@@ -4,7 +4,7 @@ import { useToast } from "@/hooks/use-toast";
 import { User, Lock, Eye, EyeOff, ArrowLeft, CheckCircle, Mail, FileText, ExternalLink, AlertCircle } from "lucide-react";
 import { FaFacebook, FaGoogle } from "react-icons/fa";
 import { motion, AnimatePresence } from "framer-motion";
-import bmsLogo from "@assets/image_1779796435133.png";
+import bmsLogo from "@assets/image_1779796514258.png";
 import { useAuth } from "@/context/AuthContext";
 
 const pageVariants = {
