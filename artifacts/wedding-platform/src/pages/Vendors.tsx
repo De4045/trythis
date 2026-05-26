@@ -2,7 +2,7 @@ import { useState, useMemo, useEffect } from "react";
 import { useMeta } from "@/hooks/useMeta";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
-import { Search, MapPin, ChevronDown, ArrowRight, ArrowUpDown, Phone, Building2, X, Heart, Star, Lock, BadgeCheck, Scale } from "lucide-react";
+import { Search, MapPin, ChevronDown, ArrowRight, ArrowUpDown, Phone, Building2, X, Heart, Star, Lock, BadgeCheck, Scale, Download } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { type Vendor, VENDORS as STATIC_VENDORS } from "@/data/vendors";
 import { VendorDetailModal, type VendorLike } from "@/components/VendorDetailModal";
@@ -481,6 +481,26 @@ export default function Vendors() {
   const [showCompare, setShowCompare]   = useState(false);
   const [selected, setSelected]         = useState<VendorLike | null>(null);
 
+  const exportToCSV = () => {
+    const headers = ["Name", "Category", "City", "State", "Contact", "Company"];
+    const rows = filtered.map(v => [
+      v.name ?? "",
+      normalizeCategory(v.category) ?? "",
+      v.city ?? "",
+      v.state ?? "",
+      v.contact ?? "",
+      v.company ?? "",
+    ].map(cell => `"${String(cell).replace(/"/g, '""')}"`));
+    const csv = [headers.join(","), ...rows.map(r => r.join(","))].join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement("a");
+    a.href     = url;
+    a.download = `bookmysquad-vendors${filterCategory ? `-${filterCategory.toLowerCase()}` : ""}${cityFilter ? `-${cityFilter.toLowerCase()}` : ""}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   // Load vendor data — always merges all sources so new categories are visible
   useEffect(() => {
     let active = true;
@@ -670,6 +690,16 @@ export default function Vendors() {
                 </select>
                 <ChevronDown className="w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 text-white/40 pointer-events-none" />
               </div>
+
+              {/* Export CSV */}
+              <button
+                onClick={exportToCSV}
+                title={`Export ${filtered.length} vendors as CSV`}
+                className="flex items-center gap-2 px-4 py-2.5 border border-primary/40 text-primary/80 hover:bg-primary hover:text-black hover:border-primary transition-all duration-300 font-cinzel text-[10px] tracking-[0.2em] uppercase whitespace-nowrap shrink-0 group"
+              >
+                <Download className="w-3.5 h-3.5 group-hover:scale-110 transition-transform" />
+                <span className="hidden sm:inline">Export CSV</span>
+              </button>
             </div>
           </div>
           <AnimatePresence>
