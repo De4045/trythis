@@ -243,14 +243,12 @@ export default function Login() {
         >
           {/* Logo — desktop back link */}
           <Link href="/" className="flex items-center gap-3 mb-10 group">
-            <div className="rounded-full bg-white p-1 overflow-hidden flex-shrink-0 transition-transform group-hover:scale-105"
-              style={{ width: 48, height: 48, boxShadow: "0 0 14px rgba(212,175,55,0.50)" }}>
-              <img
-                src={bmsLogo}
-                alt="Book My Squad"
-                className="w-full h-full object-contain rounded-full"
-              />
-            </div>
+            <img
+              src={bmsLogo}
+              alt="Book My Squad"
+              className="object-contain flex-shrink-0 transition-transform group-hover:scale-105"
+              style={{ width: 48, height: 48 }}
+            />
             <span className="font-cormorant text-2xl text-white font-semibold">
               <span className="text-primary italic">Book</span> My Squad
             </span>

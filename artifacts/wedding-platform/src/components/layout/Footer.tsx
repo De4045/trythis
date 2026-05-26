@@ -88,14 +88,12 @@ export function Footer() {
         <div className="text-center mb-14 md:mb-20">
           <div className="font-cinzel text-[10px] tracking-[0.5em] text-primary/60 uppercase mb-4">✦ Est. 2024 ✦</div>
           <Link href="/" className="flex flex-col items-center gap-3 mb-4 cursor-pointer">
-            <div className="rounded-full bg-white p-1.5 overflow-hidden flex-shrink-0"
-              style={{ width: 96, height: 96, boxShadow: "0 0 24px rgba(212,175,55,0.50), 0 0 48px rgba(212,175,55,0.20)" }}>
-              <img
+            <img
                 src={bmsLogo}
                 alt="Book My Squad"
-                className="w-full h-full object-contain rounded-full"
+                className="object-contain"
+                style={{ width: 96, height: 96 }}
               />
-            </div>
             <h2 className="font-cormorant text-4xl md:text-6xl text-white font-light">
               <span className="text-primary italic">Book</span> My Squad
             </h2>

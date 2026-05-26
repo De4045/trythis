@@ -114,23 +114,15 @@ export function SplashScreen({ onComplete }: Props) {
           <div className="relative flex flex-col items-center gap-4">
 
             {/* Logo mark */}
-            <motion.div
+            <motion.img
+              src={bmsLogo}
+              alt="Book My Squad"
               initial={{ scale: 0.55, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ duration: 0.8, delay: 0.25 }}
-              className="rounded-full bg-white p-1.5 overflow-hidden flex-shrink-0"
-              style={{
-                width: 108,
-                height: 108,
-                boxShadow: "0 0 32px rgba(212,175,55,0.65), 0 0 60px rgba(212,175,55,0.30)",
-              }}
-            >
-              <img
-                src={bmsLogo}
-                alt="Book My Squad"
-                className="w-full h-full object-contain rounded-full"
-              />
-            </motion.div>
+              className="object-contain"
+              style={{ width: 108, height: 108 }}
+            />
 
             {/* Brand name — BOOK MY SQUAD */}
             <motion.h1

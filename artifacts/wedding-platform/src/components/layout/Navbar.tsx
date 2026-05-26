@@ -128,13 +128,12 @@ export function Navbar() {
         >
           {/* Logo */}
           <Link href="/" className="flex items-center gap-3 cursor-pointer flex-shrink-0 overflow-visible">
-            <div className="flex-shrink-0 rounded-full bg-white p-1 shadow-[0_0_18px_rgba(212,175,55,0.55)]" style={{ width: 72, height: 72 }}>
-              <img
+            <img
                 src={bmsLogo}
                 alt="Book My Squad"
-                className="w-full h-full object-contain"
+                className="object-contain flex-shrink-0"
+                style={{ width: 64, height: 64 }}
               />
-            </div>
             <span className="font-cormorant text-3xl md:text-4xl font-semibold tracking-wide text-white hidden sm:block">
               <span className="text-primary italic">Book</span> My Squad
             </span>
@@ -481,10 +480,7 @@ export function Navbar() {
           >
             {/* Header */}
             <div className="flex items-center justify-between px-7 py-6 border-b border-white/8">
-              <div className="rounded-full bg-white p-1 overflow-hidden flex-shrink-0"
-                style={{ width: 44, height: 44, boxShadow: "0 0 10px rgba(212,175,55,0.45)" }}>
-                <img src={bmsLogo} alt="BMS" className="w-full h-full object-contain rounded-full" />
-              </div>
+              <img src={bmsLogo} alt="BMS" className="object-contain flex-shrink-0" style={{ width: 40, height: 40 }} />
               <button
                 className="w-9 h-9 flex items-center justify-center border border-white/12 text-white/50 hover:text-primary hover:border-primary/40 transition-colors"
                 onClick={() => setMobileOpen(false)}
