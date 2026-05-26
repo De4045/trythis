@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { MapPin, Phone, Users, Bed, Search, ChevronDown, X, ArrowUpDown, UtensilsCrossed, Heart, Lock, BadgeCheck, Map as MapIcon, LayoutGrid, Star } from "lucide-react";
+import { EnquireModal } from "@/components/EnquireModal";
 import { VenueMap, type MapVenue } from "@/components/VenueMap";
 import { useMeta } from "@/hooks/useMeta";
 import { VenueDetailModal } from "@/components/VenueDetailModal";
@@ -92,6 +93,7 @@ export default function Venues() {
   const [sortBy, setSortBy]          = useState("default");
   const [selected, setSelected]      = useState<Venue | null>(null);
   const [viewMode, setViewMode]      = useState<"grid" | "map">("grid");
+  const [enquireTarget, setEnquireTarget] = useState<{ name: string; city?: string } | null>(null);
 
   useMeta({ title: "Venues", description: "Discover India's most exquisite wedding venues. Browse hotels, banquet halls, resorts and more across all major cities.", keywords: "wedding venues india, banquet halls, wedding venues" });
 
@@ -434,6 +436,15 @@ export default function Venues() {
                           View Details
                         </button>
                       </div>
+
+                      {isInfinity && (
+                        <button
+                          onClick={e => { e.stopPropagation(); setEnquireTarget({ name: venue.property_name, city: venue.city_sheet }); }}
+                          className="mt-3 w-full py-2.5 bg-gradient-to-r from-[#a07830] via-[#d4af37] to-[#a07830] text-black font-cinzel text-[9px] tracking-[0.25em] uppercase font-black hover:brightness-110 transition-all"
+                        >
+                          ✦ Enquire Now
+                        </button>
+                      )}
                     </div>
                   </motion.div>
                 );
@@ -461,6 +472,15 @@ export default function Venues() {
 
       {/* Detail modal */}
       {selected && <VenueDetailModal venue={selected} onClose={() => setSelected(null)} />}
+
+      {/* Enquire Now Modal */}
+      {enquireTarget && (
+        <EnquireModal
+          vendorName={enquireTarget.name}
+          city={enquireTarget.city}
+          onClose={() => setEnquireTarget(null)}
+        />
+      )}
     </div>
   );
 }

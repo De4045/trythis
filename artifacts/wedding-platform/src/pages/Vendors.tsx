@@ -3,6 +3,7 @@ import { useMeta } from "@/hooks/useMeta";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Search, MapPin, ChevronDown, ArrowRight, ArrowUpDown, Phone, Building2, X, Heart, Star, Lock, BadgeCheck, Scale } from "lucide-react";
+import { EnquireModal } from "@/components/EnquireModal";
 import { motion, AnimatePresence } from "framer-motion";
 import { type Vendor, VENDORS as STATIC_VENDORS } from "@/data/vendors";
 import { VendorDetailModal, type VendorLike } from "@/components/VendorDetailModal";
@@ -480,6 +481,7 @@ export default function Vendors() {
   const [priceFilter, setPriceFilter]   = useState("");
   const [showCompare, setShowCompare]   = useState(false);
   const [selected, setSelected]         = useState<VendorLike | null>(null);
+  const [enquireTarget, setEnquireTarget] = useState<{ name: string; category: string; city?: string } | null>(null);
 
   // Load vendor data — always merges all sources so new categories are visible
   useEffect(() => {
@@ -819,6 +821,15 @@ export default function Vendors() {
                         <span className="font-cinzel text-[9px] tracking-[0.2em] text-white/40 uppercase group-hover:text-primary transition-colors">View Profile</span>
                         <ArrowRight className="w-3.5 h-3.5 text-white/40 group-hover:text-primary group-hover:translate-x-1 transition-all" />
                       </div>
+
+                      {isInfinity && (
+                        <button
+                          onClick={e => { e.stopPropagation(); setEnquireTarget({ name: vendor.name, category: cat, city: vendor.city }); }}
+                          className="mt-3 w-full py-2.5 bg-gradient-to-r from-[#a07830] via-[#d4af37] to-[#a07830] text-black font-cinzel text-[9px] tracking-[0.25em] uppercase font-black hover:brightness-110 transition-all"
+                        >
+                          ✦ Enquire Now
+                        </button>
+                      )}
                     </div>
                   </motion.div>
                 );
@@ -842,6 +853,16 @@ export default function Vendors() {
       </main>
 
       <Footer />
+
+      {/* Enquire Now Modal */}
+      {enquireTarget && (
+        <EnquireModal
+          vendorName={enquireTarget.name}
+          vendorCategory={enquireTarget.category}
+          city={enquireTarget.city}
+          onClose={() => setEnquireTarget(null)}
+        />
+      )}
 
       {/* Comparison Tray */}
       <AnimatePresence>
