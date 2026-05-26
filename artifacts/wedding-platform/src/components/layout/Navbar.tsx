@@ -128,12 +128,13 @@ export function Navbar() {
         >
           {/* Logo */}
           <Link href="/" className="flex items-center gap-3 cursor-pointer flex-shrink-0 overflow-visible">
-            <img
-              src={bmsLogo}
-              alt="Book My Squad"
-              className="h-16 w-16 object-contain flex-shrink-0"
-              style={{ filter: "drop-shadow(0 0 14px rgba(212,175,55,0.95)) drop-shadow(0 0 28px rgba(212,175,55,0.55)) brightness(1.45) saturate(1.45) contrast(1.1)" }}
-            />
+            <div className="flex-shrink-0 rounded-full bg-white p-1 shadow-[0_0_18px_rgba(212,175,55,0.55)]" style={{ width: 72, height: 72 }}>
+              <img
+                src={bmsLogo}
+                alt="Book My Squad"
+                className="w-full h-full object-contain"
+              />
+            </div>
             <span className="font-cormorant text-3xl md:text-4xl font-semibold tracking-wide text-white hidden sm:block">
               <span className="text-primary italic">Book</span> My Squad
             </span>
