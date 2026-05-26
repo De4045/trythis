@@ -5,7 +5,6 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { ChatBot } from "@/components/ChatBot";
-import { SplashScreen } from "@/components/SplashScreen";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { PageTransition } from "@/components/PageTransition";
 import { BackToTop } from "@/components/BackToTop";
@@ -102,16 +101,6 @@ function Router() {
 }
 
 function App() {
-  const [splashDone, setSplashDone] = useState<boolean>(() => {
-    try { return sessionStorage.getItem("bms_splash") === "1"; }
-    catch { return false; }
-  });
-
-  const handleSplashComplete = () => {
-    try { sessionStorage.setItem("bms_splash", "1"); } catch { /* noop */ }
-    setSplashDone(true);
-  };
-
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
@@ -119,9 +108,6 @@ function App() {
           <NotificationProvider>
             <ComparisonProvider>
               <ShortlistProvider>
-                {/* Logo splash — shown once per session */}
-                {!splashDone && <SplashScreen onComplete={handleSplashComplete} />}
-
                 <SmoothScroll>
                   <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
                     <PageTransition />
