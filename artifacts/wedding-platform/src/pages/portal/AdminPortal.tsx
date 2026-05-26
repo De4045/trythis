@@ -28,7 +28,8 @@ interface PaymentStats {
 interface Enquiry {
   id: number; type: string; name: string; email: string;
   phone: string; businessName?: string; category?: string;
-  city?: string; message: string; createdAt: string;
+  city?: string; vendorName?: string; message: string;
+  status: string; createdAt: string;
 }
 interface VenueEnquiry {
   id: number; name: string; email: string; phone: string;
@@ -217,8 +218,10 @@ export default function AdminPortal() {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
   const [enquiryFilter, setEnquiryFilter] = useState("all");
+  const [enquiryStatusFilter, setEnquiryStatusFilter] = useState("all");
   const [bookingFilter, setBookingFilter] = useState<"all" | Booking["status"]>("all");
   const [updatingId, setUpdatingId]   = useState<number | null>(null);
+  const [updatingEnquiryId, setUpdatingEnquiryId] = useState<number | null>(null);
   const [articles, setArticles]       = useState<Article[]>([]);
   const [newArtTitle, setNewArtTitle] = useState("");
   const [newArtTag, setNewArtTag]     = useState("Planning");
@@ -275,16 +278,37 @@ export default function AdminPortal() {
     }
   };
 
+  const updateEnquiryStatus = async (id: number, status: string) => {
+    setUpdatingEnquiryId(id);
+    try {
+      const res = await fetch(`${BASE}/api/enquiries/${id}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ status }),
+      });
+      if (res.ok) {
+        setEnquiries(prev => prev.map(e => e.id === id ? { ...e, status } : e));
+        setVenueEnquiries(prev => prev.map(e => e.id === id ? { ...e, status } : e));
+      }
+    } finally {
+      setUpdatingEnquiryId(null);
+    }
+  };
+
   const allEnquiries = [
     ...enquiries.map(e => ({ ...e, source: "general" })),
     ...venueEnquiries.map(e => ({
       id: e.id, type: "venue", name: e.name, email: e.email, phone: e.phone,
       message: e.message, createdAt: e.createdAt, category: e.venueName,
-      city: undefined, businessName: undefined, source: "venue",
+      city: undefined as string | undefined, businessName: undefined as string | undefined,
+      vendorName: e.venueName, status: e.status, source: "venue",
     })),
   ].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
-  const filteredEnquiries = enquiryFilter === "all" ? allEnquiries : allEnquiries.filter(e => e.type === enquiryFilter);
+  const filteredEnquiries = allEnquiries
+    .filter(e => enquiryFilter === "all" || e.type === enquiryFilter)
+    .filter(e => enquiryStatusFilter === "all" || e.status === enquiryStatusFilter);
   const filteredBookings = bookingFilter === "all" ? bookings : bookings.filter(b => b.status === bookingFilter);
 
   const advancePaidCount = bookings.filter(b => b.advancePaid).length;
@@ -743,72 +767,143 @@ export default function AdminPortal() {
           {/* ──────────────── ENQUIRIES TAB ──────────────── */}
           {tab === "enquiries" && (
             <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
-              <div className="mb-6">
-                <div className="flex items-start justify-between flex-wrap gap-3 mb-3">
-                  <div>
-                    <p className="font-cinzel text-[10px] tracking-[0.35em] text-primary/85 uppercase mb-1.5">✦ All Enquiries ✦</p>
-                    <h2 className="font-cormorant text-3xl font-light text-white"
-                      style={{ textShadow: "0 0 24px rgba(212,175,55,0.1)" }}>
-                      Enquiry <span className="text-primary italic font-semibold">Inbox</span>
-                    </h2>
-                  </div>
-                  <button
-                    onClick={() => exportEnquiriesCSV(filteredEnquiries)}
-                    disabled={filteredEnquiries.length === 0}
-                    className="group flex items-center gap-1.5 px-3 py-1.5 border border-primary/25 bg-primary/5 hover:bg-primary/12 hover:border-primary/50 disabled:opacity-30 disabled:cursor-not-allowed transition-all mt-1"
-                  >
-                    <Download className="w-3 h-3 text-primary/70 group-hover:text-primary transition-colors" />
-                    <span className="font-cinzel text-[8px] tracking-[0.2em] uppercase text-primary/70 group-hover:text-primary transition-colors">Export CSV</span>
-                    <span className="font-cinzel text-[8px] text-white/30 group-hover:text-white/50 transition-colors">({filteredEnquiries.length})</span>
-                  </button>
+              {/* Header */}
+              <div className="flex items-start justify-between flex-wrap gap-3 mb-6">
+                <div>
+                  <p className="font-cinzel text-[10px] tracking-[0.35em] text-primary/85 uppercase mb-1.5">✦ All Enquiries ✦</p>
+                  <h2 className="font-cormorant text-3xl font-light text-white" style={{ textShadow: "0 0 24px rgba(212,175,55,0.1)" }}>
+                    Enquiry <span className="text-primary italic font-semibold">Inbox</span>
+                  </h2>
                 </div>
-                <div className="flex gap-1.5 flex-wrap">
-                  {["all", "venue", "vendor", "contact", "listing"].map(f => (
+                <button
+                  onClick={() => exportEnquiriesCSV(filteredEnquiries)}
+                  disabled={filteredEnquiries.length === 0}
+                  className="group flex items-center gap-1.5 px-3 py-1.5 border border-primary/25 bg-primary/5 hover:bg-primary/12 hover:border-primary/50 disabled:opacity-30 disabled:cursor-not-allowed transition-all mt-1"
+                >
+                  <Download className="w-3 h-3 text-primary/70 group-hover:text-primary transition-colors" />
+                  <span className="font-cinzel text-[8px] tracking-[0.2em] uppercase text-primary/70 group-hover:text-primary transition-colors">Export CSV</span>
+                  <span className="font-cinzel text-[8px] text-white/30 group-hover:text-white/50 transition-colors">({filteredEnquiries.length})</span>
+                </button>
+              </div>
+
+              {/* Status summary cards */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+                {[
+                  { label: "Total",     count: allEnquiries.length,                                   color: "#d4af37", status: "all"       },
+                  { label: "New",       count: allEnquiries.filter(e => e.status === "new").length,       color: "#f59e0b", status: "new"       },
+                  { label: "Replied",   count: allEnquiries.filter(e => e.status === "replied").length,   color: "#60a5fa", status: "replied"   },
+                  { label: "Converted", count: allEnquiries.filter(e => e.status === "converted").length, color: "#4ade80", status: "converted" },
+                ].map(({ label, count, color, status }) => (
+                  <button key={status} onClick={() => setEnquiryStatusFilter(status)}
+                    className="relative text-left transition-all"
+                    style={{
+                      background: enquiryStatusFilter === status
+                        ? `linear-gradient(145deg, #1f1809 0%, #141005 100%)`
+                        : "linear-gradient(145deg, #141005 0%, #100d04 100%)",
+                      border: `1px solid ${enquiryStatusFilter === status ? color + "55" : color + "22"}`,
+                      boxShadow: enquiryStatusFilter === status ? `0 4px 16px rgba(0,0,0,0.5), 0 0 0 1px ${color}22` : "none",
+                    }}>
+                    <div className="absolute top-0 left-0 right-0 h-[2px]" style={{ background: `linear-gradient(90deg, transparent, ${color}99, transparent)` }} />
+                    <div className="px-4 py-3">
+                      <div className="font-cinzel text-[8px] tracking-[0.2em] uppercase mb-1.5" style={{ color: `${color}99` }}>{label}</div>
+                      <div className="font-cormorant text-3xl font-bold" style={{ color }}>{count}</div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+
+              {/* Type + Status filters */}
+              <div className="flex flex-wrap gap-x-6 gap-y-2 mb-4">
+                <div className="flex gap-1.5 flex-wrap items-center">
+                  <span className="font-cinzel text-[8px] tracking-[0.2em] text-white/30 uppercase">Type:</span>
+                  {["all", "vendor", "venue", "contact", "listing"].map(f => (
                     <button key={f} onClick={() => setEnquiryFilter(f)}
-                      className={`px-3 py-1.5 font-cinzel text-[9px] tracking-[0.12em] uppercase border rounded-sm transition-all ${
-                        enquiryFilter === f ? "border-primary bg-primary/10 text-primary" : "border-white/12 text-white/50 hover:border-primary/35 hover:text-white/75"
+                      className={`px-3 py-1 font-cinzel text-[9px] tracking-[0.12em] uppercase border transition-all ${
+                        enquiryFilter === f ? "border-primary bg-primary/10 text-primary" : "border-white/12 text-white/40 hover:border-primary/35 hover:text-white/70"
                       }`}>{f}</button>
                   ))}
                 </div>
               </div>
 
+              {/* Table */}
               <div className="bg-[#1c1809] border border-white/9 overflow-hidden">
                 {filteredEnquiries.length === 0 ? (
                   <div className="text-center py-12">
                     <MessageSquare className="w-9 h-9 text-white/20 mx-auto mb-2.5" />
-                    <p className="font-manrope text-sm text-white/45">No enquiries found</p>
+                    <p className="font-manrope text-sm text-white/45">No enquiries match the selected filters</p>
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full">
                       <thead>
                         <tr className="border-b border-white/9 bg-black/18">
-                          {["#", "Type", "Name", "Email", "Phone", "Date", "Detail"].map(h => (
+                          {["#", "Type", "Name", "Contact", "Vendor / Detail", "Date", "Status"].map(h => (
                             <th key={h} className="py-3 px-4 font-cinzel text-[9px] tracking-[0.18em] text-white/60 uppercase text-left whitespace-nowrap">{h}</th>
                           ))}
                         </tr>
                       </thead>
                       <tbody>
-                        {filteredEnquiries.map((e, i) => (
-                          <tr key={`${e.source ?? ""}-${e.id}`} className={`border-b border-white/5 hover:bg-white/[0.025] transition-colors ${i % 2 === 0 ? "" : "bg-white/[0.012]"}`}>
-                            <td className="py-2.5 px-4 font-mono text-xs text-white/40">{e.id}</td>
-                            <td className="py-2.5 px-4">
-                              <span className={`font-cinzel text-[8px] uppercase tracking-wider px-2 py-0.5 border rounded-sm ${
-                                e.type === "venue"   ? "text-blue-400 border-blue-400/38 bg-blue-400/10" :
-                                e.type === "vendor"  ? "text-primary border-primary/38 bg-primary/10" :
-                                e.type === "listing" ? "text-purple-400 border-purple-400/38 bg-purple-400/10" :
-                                "text-white/55 border-white/18 bg-white/5"
-                              }`}>{e.type}</span>
-                            </td>
-                            <td className="py-2.5 px-4 font-manrope text-sm text-white/90 font-medium max-w-[130px] truncate">{e.name}</td>
-                            <td className="py-2.5 px-4 font-manrope text-xs text-white/62 max-w-[155px] truncate">{e.email}</td>
-                            <td className="py-2.5 px-4 font-mono text-xs text-white/60">{e.phone}</td>
-                            <td className="py-2.5 px-4 font-manrope text-xs text-white/55 whitespace-nowrap">{fmt(e.createdAt)}</td>
-                            <td className="py-2.5 px-4 font-manrope text-xs text-white/50 max-w-[190px] truncate" title={e.message}>
-                              {e.category || e.businessName || e.message.slice(0, 40) || "—"}
-                            </td>
-                          </tr>
-                        ))}
+                        {filteredEnquiries.map((e, i) => {
+                          const isNew = e.status === "new";
+                          return (
+                            <tr key={`${(e as { source?: string }).source ?? ""}-${e.id}`}
+                              className={`border-b border-white/5 hover:bg-white/[0.025] transition-colors ${isNew ? "bg-primary/[0.03]" : i % 2 === 0 ? "" : "bg-white/[0.012]"}`}>
+                              <td className="py-3 px-4 font-mono text-xs text-white/40">{e.id}</td>
+                              <td className="py-3 px-4">
+                                <span className={`font-cinzel text-[8px] uppercase tracking-wider px-2 py-0.5 border rounded-sm ${
+                                  e.type === "venue"   ? "text-blue-400 border-blue-400/38 bg-blue-400/10" :
+                                  e.type === "vendor"  ? "text-primary border-primary/38 bg-primary/10" :
+                                  e.type === "listing" ? "text-purple-400 border-purple-400/38 bg-purple-400/10" :
+                                  "text-white/55 border-white/18 bg-white/5"
+                                }`}>{e.type}</span>
+                              </td>
+                              <td className="py-3 px-4">
+                                <div className="font-manrope text-sm text-white/90 font-medium max-w-[120px] truncate">{e.name}</div>
+                                <div className="font-manrope text-[11px] text-white/45 max-w-[120px] truncate">{e.email}</div>
+                              </td>
+                              <td className="py-3 px-4 font-mono text-xs text-white/55 whitespace-nowrap">{e.phone || "—"}</td>
+                              <td className="py-3 px-4 max-w-[180px]">
+                                {(e.vendorName || e.category || e.businessName) ? (
+                                  <span className="font-manrope text-xs text-primary/80 truncate block" title={e.vendorName || e.category || e.businessName}>
+                                    {e.vendorName || e.category || e.businessName}
+                                  </span>
+                                ) : null}
+                                <span className="font-manrope text-[11px] text-white/40 truncate block" title={e.message}>
+                                  {e.message.slice(0, 50) || "—"}
+                                </span>
+                              </td>
+                              <td className="py-3 px-4 font-manrope text-xs text-white/55 whitespace-nowrap">{fmt(e.createdAt)}</td>
+                              <td className="py-3 px-4">
+                                <div className="relative">
+                                  <select
+                                    value={e.status || "new"}
+                                    disabled={updatingEnquiryId === e.id}
+                                    onChange={ev => { void updateEnquiryStatus(e.id, ev.target.value); }}
+                                    className={`appearance-none pl-2.5 pr-6 py-1.5 font-cinzel text-[8px] tracking-[0.15em] uppercase border cursor-pointer transition-all disabled:opacity-50 focus:outline-none ${
+                                      e.status === "new"       ? "text-yellow-400 border-yellow-400/40 bg-yellow-400/8 hover:bg-yellow-400/14" :
+                                      e.status === "replied"   ? "text-blue-400 border-blue-400/40 bg-blue-400/8 hover:bg-blue-400/14" :
+                                      e.status === "converted" ? "text-green-400 border-green-400/40 bg-green-400/8 hover:bg-green-400/14" :
+                                      "text-white/50 border-white/18 bg-white/5"
+                                    }`}
+                                    style={{ colorScheme: "dark" }}
+                                  >
+                                    <option value="new">New</option>
+                                    <option value="replied">Replied</option>
+                                    <option value="converted">Converted</option>
+                                  </select>
+                                  <ChevronDown className="absolute right-1.5 top-1/2 -translate-y-1/2 w-2.5 h-2.5 pointer-events-none" style={{
+                                    color: e.status === "new" ? "#facc15" : e.status === "replied" ? "#60a5fa" : e.status === "converted" ? "#4ade80" : "rgba(255,255,255,0.4)"
+                                  }} />
+                                  {updatingEnquiryId === e.id && (
+                                    <span className="absolute inset-0 flex items-center justify-center bg-black/40">
+                                      <span className="w-3 h-3 border border-white/30 border-t-white rounded-full animate-spin" />
+                                    </span>
+                                  )}
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })}
                       </tbody>
                     </table>
                   </div>
