@@ -4,7 +4,7 @@ import { useToast } from "@/hooks/use-toast";
 import { User, Lock, Eye, EyeOff, ArrowLeft, CheckCircle, Mail, FileText, ExternalLink, AlertCircle } from "lucide-react";
 import { FaFacebook, FaGoogle } from "react-icons/fa";
 import { motion, AnimatePresence } from "framer-motion";
-import bmsLogo from "@assets/WhatsApp_Image_2026-05-06_at_4.23.32_PM-removebg-preview_1778229042227.png";
+import bmsLogo from "@assets/image_1779796435133.png";
 import { useAuth } from "@/context/AuthContext";
 
 const pageVariants = {
@@ -243,12 +243,14 @@ export default function Login() {
         >
           {/* Logo — desktop back link */}
           <Link href="/" className="flex items-center gap-3 mb-10 group">
-            <img
-              src={bmsLogo}
-              alt="Book My Squad"
-              className="h-12 w-12 object-contain transition-transform group-hover:scale-105"
-              style={{ mixBlendMode: "screen", filter: "brightness(1.3) saturate(1.2)" }}
-            />
+            <div className="rounded-full bg-white p-1 overflow-hidden flex-shrink-0 transition-transform group-hover:scale-105"
+              style={{ width: 48, height: 48, boxShadow: "0 0 14px rgba(212,175,55,0.50)" }}>
+              <img
+                src={bmsLogo}
+                alt="Book My Squad"
+                className="w-full h-full object-contain rounded-full"
+              />
+            </div>
             <span className="font-cormorant text-2xl text-white font-semibold">
               <span className="text-primary italic">Book</span> My Squad
             </span>

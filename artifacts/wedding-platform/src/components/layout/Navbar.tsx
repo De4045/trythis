@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "wouter";
 import { Search, Menu, X, ChevronDown, User, LogOut, Heart, LayoutDashboard, ShieldCheck, Briefcase, Building2, Bell, MapPin, ArrowRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import bmsLogo from "@assets/WhatsApp_Image_2026-05-06_at_4.23.32_PM-removebg-preview_1778229042227.png";
+import bmsLogo from "@assets/image_1779796435133.png";
 import { useAuth } from "@/context/AuthContext";
 import { useNotifications } from "@/context/NotificationContext";
 
@@ -481,12 +481,10 @@ export function Navbar() {
           >
             {/* Header */}
             <div className="flex items-center justify-between px-7 py-6 border-b border-white/8">
-              <img
-                src={bmsLogo}
-                alt="BMS"
-                className="h-12 w-12 object-contain"
-                style={{ filter: "drop-shadow(0 0 8px rgba(212,175,55,0.7)) brightness(1.15) saturate(1.2)" }}
-              />
+              <div className="rounded-full bg-white p-1 overflow-hidden flex-shrink-0"
+                style={{ width: 44, height: 44, boxShadow: "0 0 10px rgba(212,175,55,0.45)" }}>
+                <img src={bmsLogo} alt="BMS" className="w-full h-full object-contain rounded-full" />
+              </div>
               <button
                 className="w-9 h-9 flex items-center justify-center border border-white/12 text-white/50 hover:text-primary hover:border-primary/40 transition-colors"
                 onClick={() => setMobileOpen(false)}

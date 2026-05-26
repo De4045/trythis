@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import bmsLogo from "@assets/WhatsApp_Image_2026-05-06_at_4.23.32_PM-removebg-preview_1778229042227.png";
+import bmsLogo from "@assets/image_1779796435133.png";
 
 interface Props {
   onComplete: () => void;
@@ -114,19 +114,23 @@ export function SplashScreen({ onComplete }: Props) {
           <div className="relative flex flex-col items-center gap-4">
 
             {/* Logo mark */}
-            <motion.img
-              src={bmsLogo}
-              alt="Book My Squad"
+            <motion.div
               initial={{ scale: 0.55, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ duration: 0.8, delay: 0.25 }}
-              className="object-contain"
+              className="rounded-full bg-white p-1.5 overflow-hidden flex-shrink-0"
               style={{
-                width: 100,
-                height: 100,
-                filter: "drop-shadow(0 0 28px rgba(212,175,55,0.70)) drop-shadow(0 0 10px rgba(212,175,55,0.45)) brightness(1.3) saturate(1.3)",
+                width: 108,
+                height: 108,
+                boxShadow: "0 0 32px rgba(212,175,55,0.65), 0 0 60px rgba(212,175,55,0.30)",
               }}
-            />
+            >
+              <img
+                src={bmsLogo}
+                alt="Book My Squad"
+                className="w-full h-full object-contain rounded-full"
+              />
+            </motion.div>
 
             {/* Brand name — BOOK MY SQUAD */}
             <motion.h1

@@ -1,6 +1,6 @@
 import { Link } from "wouter";
 import { Facebook, Instagram, Twitter, Youtube, MapPin, Phone, AlertCircle } from "lucide-react";
-import bmsLogo from "@assets/WhatsApp_Image_2026-05-06_at_4.23.32_PM-removebg-preview_1778229042227.png";
+import bmsLogo from "@assets/image_1779796435133.png";
 
 const DISCOVER_LINKS: Record<string, string> = {
   "Venues": "/venues",
@@ -88,12 +88,14 @@ export function Footer() {
         <div className="text-center mb-14 md:mb-20">
           <div className="font-cinzel text-[10px] tracking-[0.5em] text-primary/60 uppercase mb-4">✦ Est. 2024 ✦</div>
           <Link href="/" className="flex flex-col items-center gap-3 mb-4 cursor-pointer">
-            <img
-              src={bmsLogo}
-              alt="Book My Squad"
-              className="h-24 w-24 object-contain"
-              style={{ mixBlendMode: "screen", filter: "brightness(1.3) saturate(1.2) contrast(1.1)" }}
-            />
+            <div className="rounded-full bg-white p-1.5 overflow-hidden flex-shrink-0"
+              style={{ width: 96, height: 96, boxShadow: "0 0 24px rgba(212,175,55,0.50), 0 0 48px rgba(212,175,55,0.20)" }}>
+              <img
+                src={bmsLogo}
+                alt="Book My Squad"
+                className="w-full h-full object-contain rounded-full"
+              />
+            </div>
             <h2 className="font-cormorant text-4xl md:text-6xl text-white font-light">
               <span className="text-primary italic">Book</span> My Squad
             </h2>
