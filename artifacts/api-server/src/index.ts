@@ -3,14 +3,7 @@ import { logger } from "./lib/logger";
 import { seedUsers } from "./lib/usersStore";
 import { seedArticles } from "./routes/articles";
 
-const rawPort = process.env["PORT"];
-
-if (!rawPort) {
-  throw new Error(
-    "PORT environment variable is required but was not provided.",
-  );
-}
-
+const rawPort = process.env["PORT"] ?? "8080";
 const port = Number(rawPort);
 
 if (Number.isNaN(port) || port <= 0) {

@@ -10,10 +10,11 @@ const app: Express = express();
 
 app.set("trust proxy", 1);
 
-const sessionSecret = process.env["SESSION_SECRET"];
-if (!sessionSecret) {
-  throw new Error("SESSION_SECRET environment variable is required");
-}
+const sessionSecret =
+  process.env["SESSION_SECRET"] ??
+  (process.env.NODE_ENV === "production"
+    ? (() => { throw new Error("SESSION_SECRET environment variable is required in production"); })()
+    : "dev-secret-change-in-production");
 
 const isProduction = process.env.NODE_ENV === "production";
 

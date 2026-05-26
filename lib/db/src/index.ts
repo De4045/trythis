@@ -2,15 +2,25 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
 import * as schema from "./schema";
 
+export * from "./schema";
+
 const { Pool } = pg;
 
+if (!process.env.DATABASE_URL && process.env.NODE_ENV === "production") {
+  throw new Error("DATABASE_URL must be set in production.");
+}
+
 if (!process.env.DATABASE_URL) {
-  throw new Error(
-    "DATABASE_URL must be set. Did you forget to provision a database?",
+  console.warn(
+    "[db] DATABASE_URL not set — database features (auth, bookings) will be unavailable. " +
+    "Vendor/venue browsing works without a database."
   );
 }
 
-export const pool = new Pool({ connectionString: process.env.DATABASE_URL });
-export const db = drizzle(pool, { schema });
+export const pool = process.env.DATABASE_URL
+  ? new Pool({ connectionString: process.env.DATABASE_URL })
+  : (null as unknown as pg.Pool);
 
-export * from "./schema";
+export const db = process.env.DATABASE_URL
+  ? drizzle(pool, { schema })
+  : (null as unknown as ReturnType<typeof drizzle<typeof schema>>);
