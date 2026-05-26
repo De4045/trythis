@@ -19,11 +19,6 @@ const VALUES = [
   { title: "Couple-Centric", desc: "Your dream is our brief. We build tools that put couples in control." },
 ];
 
-const TEAM = [
-  { name: "Namrata Muralidharan", role: "Founder & CEO", img: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=300&q=80", bio: "Former wedding planner with 10+ years of experience. Namrata built BMS to solve the pain points she witnessed first-hand." },
-  { name: "Rohit Sharma", role: "Head of Vendor Relations", img: "https://images.unsplash.com/photo-1560250097-0b93528c311a?w=300&q=80", bio: "Ex-hospitality professional ensuring every vendor on the platform meets our quality standards." },
-  { name: "Sneha Kapoor", role: "Head of Product", img: "https://images.unsplash.com/photo-1551836022-d5d88e9218df?w=300&q=80", bio: "Product designer focused on making wedding planning feel effortless, not overwhelming." },
-];
 
 export default function About() {
   useMeta({
@@ -78,30 +73,6 @@ export default function About() {
                 <Trophy className="w-5 h-5 text-[#c9a96e] mb-3" />
                 <h3 className="font-cinzel text-white text-base mb-2">{v.title}</h3>
                 <p className="text-white/50 text-sm leading-relaxed">{v.desc}</p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Team */}
-      <section className="py-20 px-4">
-        <div className="max-w-5xl mx-auto">
-          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-12">
-            <p className="text-[#c9a96e] font-light tracking-widest uppercase text-xs mb-3">The People Behind BMS</p>
-            <h2 className="font-cinzel text-3xl text-white">Meet the Team</h2>
-          </motion.div>
-          <div className="grid md:grid-cols-3 gap-6">
-            {TEAM.map((m, i) => (
-              <motion.div key={m.name} initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }} transition={{ delay: i * 0.1 }}
-                className="bg-white/5 border border-white/10 rounded-xl overflow-hidden">
-                <img src={m.img} alt={m.name} className="w-full aspect-square object-cover object-top" />
-                <div className="p-5">
-                  <h3 className="font-cinzel text-white text-base">{m.name}</h3>
-                  <p className="text-[#c9a96e] text-xs mb-2">{m.role}</p>
-                  <p className="text-white/40 text-xs leading-relaxed">{m.bio}</p>
-                </div>
               </motion.div>
             ))}
           </div>
