@@ -23,7 +23,8 @@ export function PageTransition() {
       return;
     }
 
-    /* On subsequent navigations: flash in → flash out */
+    /* On subsequent navigations: scroll to top, then flash in → flash out */
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     overlay.style.pointerEvents = "auto";
     gsap.timeline()
       .fromTo(overlay,
