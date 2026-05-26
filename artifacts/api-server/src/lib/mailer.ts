@@ -6,7 +6,8 @@ const SMTP_PORT  = Number(process.env["SMTP_PORT"] || 587);
 const SMTP_USER  = process.env["SMTP_USER"]  || "";
 const SMTP_PASS  = process.env["SMTP_PASS"]  || "";
 const FROM_EMAIL = process.env["FROM_EMAIL"] || "noreply@bookmysquad.in";
-const ADMIN_EMAIL = "bookmysquad0@gmail.com";
+const ADMIN_EMAIL  = "bookmysquad0@gmail.com";
+const NOTIFY_EMAIL = process.env["NOTIFY_EMAIL"] || "bookmysquad@gmail.com";
 
 const isConfigured = Boolean(SMTP_HOST && SMTP_USER && SMTP_PASS);
 
@@ -151,5 +152,120 @@ export async function sendEnquiryReceipt(to: string, enquiry: {
     logger.info({ admin: ADMIN_EMAIL }, "Admin enquiry alert sent");
   } catch (err) {
     logger.error({ err, to }, "Failed to send enquiry receipt email");
+  }
+}
+
+export async function sendVendorEnquiryAlert(enquiry: {
+  name: string;
+  email: string;
+  phone: string;
+  vendorName: string;
+  vendorCategory?: string;
+  eventDate?: string;
+  city?: string;
+  message?: string;
+}) {
+  if (!transporter) return;
+  const dateStr = enquiry.eventDate
+    ? new Date(enquiry.eventDate).toLocaleDateString("en-IN", { day: "2-digit", month: "long", year: "numeric" })
+    : "Not specified";
+
+  try {
+    // ── Notification to bookmysquad@gmail.com ──
+    await transporter.sendMail({
+      from: `Book My Squad <${FROM_EMAIL}>`,
+      to: NOTIFY_EMAIL,
+      subject: `✦ New Enquiry — ${enquiry.vendorName} | ${enquiry.name}`,
+      html: `
+        <div style="font-family:'Segoe UI',Arial,sans-serif;max-width:600px;margin:0 auto;background:#0d0a07;color:#e8e0d5;border:1px solid rgba(212,175,55,0.35);border-radius:4px;overflow:hidden;">
+          <!-- Gold header bar -->
+          <div style="height:4px;background:linear-gradient(90deg,transparent,#d4af37,transparent);"></div>
+          <div style="padding:28px 32px 20px;">
+            <div style="margin-bottom:20px;">
+              <span style="font-size:11px;letter-spacing:0.3em;color:#d4af3799;text-transform:uppercase;">Book My Squad</span>
+            </div>
+            <h2 style="margin:0 0 4px;font-size:22px;color:#d4af37;font-weight:600;">New Enquiry Received ✦</h2>
+            <p style="margin:0 0 24px;font-size:13px;color:#9a8f83;">A visitor has submitted an enquiry via the "Enquire Now" button.</p>
+
+            <!-- Vendor highlight box -->
+            <div style="background:rgba(212,175,55,0.07);border-left:3px solid #d4af37;padding:14px 18px;margin-bottom:24px;border-radius:2px;">
+              <div style="font-size:10px;letter-spacing:0.25em;color:#d4af3780;text-transform:uppercase;margin-bottom:6px;">Enquiring About</div>
+              <div style="font-size:18px;color:#d4af37;font-weight:700;">${enquiry.vendorName}</div>
+              ${enquiry.vendorCategory ? `<div style="font-size:12px;color:#9a8f83;margin-top:3px;">${enquiry.vendorCategory}</div>` : ""}
+            </div>
+
+            <!-- Details table -->
+            <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:24px;">
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+                <td style="padding:10px 0;color:#9a8f83;width:35%;vertical-align:top;">Name</td>
+                <td style="padding:10px 0;color:#e8e0d5;font-weight:600;">${enquiry.name}</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+                <td style="padding:10px 0;color:#9a8f83;">Email</td>
+                <td style="padding:10px 0;"><a href="mailto:${enquiry.email}" style="color:#d4af37;text-decoration:none;">${enquiry.email}</a></td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+                <td style="padding:10px 0;color:#9a8f83;">Phone</td>
+                <td style="padding:10px 0;"><a href="tel:${enquiry.phone}" style="color:#d4af37;text-decoration:none;">${enquiry.phone}</a></td>
+              </tr>
+              ${enquiry.city ? `
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+                <td style="padding:10px 0;color:#9a8f83;">City</td>
+                <td style="padding:10px 0;color:#e8e0d5;">${enquiry.city}</td>
+              </tr>` : ""}
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+                <td style="padding:10px 0;color:#9a8f83;">Event Date</td>
+                <td style="padding:10px 0;color:#e8e0d5;">${dateStr}</td>
+              </tr>
+              ${enquiry.message ? `
+              <tr>
+                <td style="padding:10px 0;color:#9a8f83;vertical-align:top;">Message</td>
+                <td style="padding:10px 0;color:#c8bfb5;line-height:1.6;">${enquiry.message}</td>
+              </tr>` : ""}
+            </table>
+
+            <!-- CTA -->
+            <a href="https://bookmysquad.in/portal/admin"
+              style="display:inline-block;padding:11px 24px;background:#d4af37;color:#000;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;text-decoration:none;font-weight:700;border-radius:2px;">
+              View in Admin Portal
+            </a>
+          </div>
+          <div style="height:1px;background:linear-gradient(90deg,transparent,rgba(212,175,55,0.2),transparent);"></div>
+          <div style="padding:14px 32px;">
+            <p style="margin:0;font-size:11px;color:#4a4035;">Book My Squad · bookmysquad.in · This is an automated notification.</p>
+          </div>
+        </div>
+      `,
+    });
+    logger.info({ to: NOTIFY_EMAIL, vendorName: enquiry.vendorName }, "Vendor enquiry alert sent to admin");
+
+    // ── Receipt to the enquirer ──
+    await transporter.sendMail({
+      from: `Book My Squad <${FROM_EMAIL}>`,
+      to: enquiry.email,
+      subject: `Your enquiry about ${enquiry.vendorName} — Book My Squad`,
+      html: `
+        <div style="font-family:'Segoe UI',Arial,sans-serif;max-width:600px;margin:0 auto;background:#080604;color:#e8e0d5;border:1px solid rgba(212,175,55,0.3);border-radius:4px;overflow:hidden;">
+          <div style="height:4px;background:linear-gradient(90deg,transparent,#d4af37,transparent);"></div>
+          <div style="padding:28px 32px;">
+            <div style="margin-bottom:20px;">
+              <span style="font-size:11px;letter-spacing:0.3em;color:#d4af3799;text-transform:uppercase;">Book My Squad</span>
+            </div>
+            <h2 style="margin:0 0 8px;font-size:20px;color:#d4af37;">Enquiry Received ✦</h2>
+            <p style="margin:0 0 20px;font-size:14px;color:#aaa;">Hi ${enquiry.name}, we've received your enquiry for <strong style="color:#d4af37;">${enquiry.vendorName}</strong>. Our team will reach out within 24 hours.</p>
+            <div style="background:rgba(212,175,55,0.05);border-left:2px solid #d4af37;padding:14px 18px;margin-bottom:24px;">
+              <p style="color:#888;font-size:11px;margin:0 0 4px;text-transform:uppercase;letter-spacing:0.1em;">Your event date</p>
+              <p style="color:#ddd;font-size:14px;margin:0;">${dateStr}</p>
+            </div>
+            <p style="color:#666;font-size:12px;border-top:1px solid rgba(255,255,255,0.06);padding-top:16px;margin:0;">
+              Questions? Email us at <a href="mailto:bookmysquad@gmail.com" style="color:#d4af37;">bookmysquad@gmail.com</a>
+            </p>
+          </div>
+        </div>
+      `,
+    });
+    logger.info({ to: enquiry.email }, "Vendor enquiry receipt sent to customer");
+  } catch (err) {
+    logger.error({ err, vendorName: enquiry.vendorName }, "Failed to send vendor enquiry alert");
   }
 }

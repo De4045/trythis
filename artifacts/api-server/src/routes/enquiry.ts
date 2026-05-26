@@ -1,7 +1,7 @@
 import { Router, type IRouter } from "express";
 import { desc, eq } from "drizzle-orm";
 import { db, enquiriesTable } from "@workspace/db";
-import { sendEnquiryReceipt } from "../lib/mailer.js";
+import { sendEnquiryReceipt, sendVendorEnquiryAlert } from "../lib/mailer.js";
 
 const router: IRouter = Router();
 
@@ -125,6 +125,18 @@ router.post("/enquiry/vendor", async (req, res) => {
     .returning();
 
   req.log.info({ enquiryId: enquiry!.id, vendorName }, "Vendor enquiry received");
+
+  sendVendorEnquiryAlert({
+    name:           name.trim(),
+    email:          email.toLowerCase().trim(),
+    phone:          phone.trim(),
+    vendorName:     vendorName?.trim() ?? "Unknown Vendor",
+    vendorCategory: vendorCategory,
+    eventDate:      eventDate,
+    city:           city,
+    message:        message?.trim(),
+  }).catch(() => {});
+
   res.status(201).json({
     success: true,
     message: "Enquiry sent! The vendor will contact you shortly.",
