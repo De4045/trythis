@@ -577,3 +577,14 @@
   0%   { transform: translateX(-50%); }
   100% { transform: translateX(0); }
 }
+/* ── Hide Replit platform badge ── */
+#replit-embed-badge,
+[data-replit-badge],
+.replit-badge,
+div[style*="replit.com/badge"],
+iframe[src*="replit.com/badge"] {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}

@@ -2,13 +2,6 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import path from "path";
-// Replit-specific plugin — gracefully skipped when not running on Replit
-let runtimeErrorOverlay: (() => import("vite").Plugin) | null = null;
-try {
-  if (process.env.REPL_ID) {
-    runtimeErrorOverlay = (await import("@replit/vite-plugin-runtime-error-modal")).default;
-  }
-} catch { /* not available outside Replit */ }
 
 const rawPort = process.env.PORT ?? "3000";
 const port = Number(rawPort);
@@ -40,7 +33,6 @@ export default defineConfig({
     },
     react(),
     tailwindcss(),
-    ...(runtimeErrorOverlay ? [runtimeErrorOverlay()] : []),
     ...(process.env.NODE_ENV !== "production" &&
     process.env.REPL_ID !== undefined
       ? [
