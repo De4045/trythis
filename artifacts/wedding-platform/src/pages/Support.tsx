@@ -8,13 +8,13 @@ import { useMeta } from "@/hooks/useMeta";
 const SUPPORT_CARDS = [
   {
     title: "Customer Support",
-    contact: "support@bookmysquad.com",
+    contact: "bookmysquad@gmail.com",
     description: "For bookings and general assistance.",
     icon: Mail,
   },
   {
     title: "Vendor Support",
-    contact: "business@bookmysquad.com",
+    contact: "bookmysquad@gmail.com",
     description: "For vendor listings and partnership enquiries.",
     icon: ArrowRight,
   },

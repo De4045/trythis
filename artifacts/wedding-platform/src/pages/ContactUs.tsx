@@ -36,7 +36,7 @@ export default function ContactUs() {
             <div className="font-cinzel text-[10px] tracking-[0.35em] uppercase text-primary/70">Customer Support</div>
             <h2 className="font-cormorant text-3xl md:text-4xl text-white leading-tight">Questions about the platform?</h2>
             <p className="font-manrope text-base leading-8 text-white/70">
-              Email our support team at <a className="text-primary hover:text-[#ffe7a4] transition" href="mailto:support@bookmysquad.com">support@bookmysquad.com</a> for personalized assistance.
+              Email our support team at <a className="text-primary hover:text-[#ffe7a4] transition" href="mailto:bookmysquad@gmail.com">bookmysquad@gmail.com</a> for personalized assistance.
             </p>
           </div>
 
@@ -44,7 +44,7 @@ export default function ContactUs() {
             <div className="font-cinzel text-[10px] tracking-[0.35em] uppercase text-primary/70">Vendor Partnerships</div>
             <h2 className="font-cormorant text-3xl md:text-4xl text-white leading-tight">Want to list your services?</h2>
             <p className="font-manrope text-base leading-8 text-white/70">
-              Connect with our partnerships team at <a className="text-primary hover:text-[#ffe7a4] transition" href="mailto:partnerships@bookmysquad.com">partnerships@bookmysquad.com</a> to join the curated marketplace.
+              Connect with our partnerships team at <a className="text-primary hover:text-[#ffe7a4] transition" href="mailto:bookmysquad@gmail.com">bookmysquad@gmail.com</a> to join the curated marketplace.
             </p>
           </div>
 
@@ -59,8 +59,8 @@ export default function ContactUs() {
           <div className="space-y-4 rounded-[1.75rem] border border-[#d5b86a]/10 bg-[#090704]/80 p-8 shadow-[0_20px_60px_rgba(0,0,0,0.45)]">
             <div className="font-cinzel text-[10px] tracking-[0.35em] uppercase text-primary/70">Contact Details</div>
             <div className="space-y-4 text-white/70">
-              <p className="font-manrope text-base leading-8">Email: <a className="text-primary hover:text-[#ffe7a4] transition" href="mailto:support@bookmysquad.com">support@bookmysquad.com</a></p>
-              <p className="font-manrope text-base leading-8">Partnerships: <a className="text-primary hover:text-[#ffe7a4] transition" href="mailto:partnerships@bookmysquad.com">partnerships@bookmysquad.com</a></p>
+              <p className="font-manrope text-base leading-8">Email: <a className="text-primary hover:text-[#ffe7a4] transition" href="mailto:bookmysquad@gmail.com">bookmysquad@gmail.com</a></p>
+              <p className="font-manrope text-base leading-8">Partnerships: <a className="text-primary hover:text-[#ffe7a4] transition" href="mailto:bookmysquad@gmail.com">bookmysquad@gmail.com</a></p>
               <p className="font-manrope text-base leading-8">Phone: <span className="text-white">+91 98877 66554</span></p>
             </div>
           </div>

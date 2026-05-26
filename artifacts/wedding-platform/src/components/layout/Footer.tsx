@@ -170,8 +170,8 @@ export function Footer() {
             <h4 className="font-cinzel text-[10px] tracking-[0.4em] text-primary/80 uppercase mb-5">Customer Support</h4>
 
             <div className="space-y-4">
-              <a href="mailto:support@bookmysquad.com" className="block font-manrope text-sm text-white/65 hover:text-primary transition-colors">
-                <span className="block font-semibold text-white">support@bookmysquad.com</span>
+              <a href="mailto:bookmysquad@gmail.com" className="block font-manrope text-sm text-white/65 hover:text-primary transition-colors">
+                <span className="block font-semibold text-white">bookmysquad@gmail.com</span>
                 <span className="text-white/45 text-xs">General support</span>
               </a>
 
@@ -180,8 +180,8 @@ export function Footer() {
                 <span className="text-white/45 text-xs">Customer care</span>
               </a>
 
-              <a href="mailto:business@bookmysquad.com" className="block font-manrope text-sm text-white/65 hover:text-primary transition-colors">
-                <span className="block font-semibold text-white">business@bookmysquad.com</span>
+              <a href="mailto:bookmysquad@gmail.com" className="block font-manrope text-sm text-white/65 hover:text-primary transition-colors">
+                <span className="block font-semibold text-white">bookmysquad@gmail.com</span>
                 <span className="text-white/45 text-xs">Business enquiries</span>
               </a>
 
