@@ -10,6 +10,7 @@ import { useShortlist } from "@/context/ShortlistContext";
 import { useAuth } from "@/context/AuthContext";
 import { isVendorVerified } from "@/data/subscriptions";
 import { useComparison } from "@/context/ComparisonContext";
+import { trackRecentView } from "@/lib/recentlyViewed";
 import { loadVendorDataFromExcel } from "@/lib/excel";
 
 const BASE = import.meta.env.BASE_URL?.replace(/\/$/, "") || "";
@@ -715,7 +716,7 @@ export default function Vendors() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.96 }}
                     transition={{ delay: Math.min(idx * 0.03, 0.25), duration: 0.4 }}
-                    onClick={() => setSelected(vendor)}
+                    onClick={() => { setSelected(vendor); trackRecentView({ type: "vendor", name: vendor.name, city: vendor.city || "", category: normalizeCategory(vendor.category) }); }}
                     className="bg-[#1a1510] border border-white/5 rounded-sm overflow-hidden flex flex-col group hover:border-primary/40 transition-all duration-500 hover:-translate-y-1 hover:shadow-[0_10px_30px_rgba(0,0,0,0.5)] cursor-pointer"
                     style={isInfinity ? { borderColor: "rgba(212,175,55,0.3)", boxShadow: "0 4px 24px rgba(212,175,55,0.08)" } : {}}
                   >

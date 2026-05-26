@@ -10,6 +10,7 @@ import { useShortlist } from "@/context/ShortlistContext";
 import { type Venue } from "@/data/venues";
 import { VENUES as STATIC_VENUES } from "@/data/venues";
 import { useAuth } from "@/context/AuthContext";
+import { trackRecentView } from "@/lib/recentlyViewed";
 import { isVenueVerified } from "@/data/subscriptions";
 import { loadVenueDataFromExcel } from "@/lib/excel";
 
@@ -323,7 +324,7 @@ export default function Venues() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.96 }}
                     transition={{ delay: Math.min(idx * 0.03, 0.25), duration: 0.4 }}
-                    onClick={() => setSelected(venue)}
+                    onClick={() => { setSelected(venue); trackRecentView({ type: "venue", name: venue.property_name, city: venue.city_sheet || "", venueType: venue.type }); }}
                     className="bg-[#1a1510] border border-white/5 rounded-sm overflow-hidden flex flex-col group hover:border-primary/40 transition-all duration-500 hover:-translate-y-1 hover:shadow-[0_10px_30px_rgba(0,0,0,0.5)] cursor-pointer"
                   >
                     <div className="relative h-44 overflow-hidden">

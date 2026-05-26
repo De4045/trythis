@@ -1,10 +1,11 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useMeta } from "@/hooks/useMeta";
 import { motion } from "framer-motion";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
-import { MapPin, Calendar, Search, ChevronDown, ArrowRight, LocateFixed, Loader2 } from "lucide-react";
+import { MapPin, Calendar, Search, ChevronDown, ArrowRight, LocateFixed, Loader2, Clock, Building2, Sparkles } from "lucide-react";
+import { getRecentlyViewed, type RecentItem } from "@/lib/recentlyViewed";
 import { Link, useLocation } from "wouter";
 import { useScrollAnimation, useStaggerAnimation } from "@/hooks/useScrollAnimation";
 import { useParallax } from "@/hooks/useParallax";
@@ -58,6 +59,36 @@ function matchToCity(raw: string): string {
   return "";
 }
 
+const Q = "w=600&q=80&auto=format&fit=crop";
+const VENDOR_IMAGES: Record<string, string> = {
+  "PHOTOGRAPHER":    `https://images.unsplash.com/photo-1606216794074-735e91aa2c92?${Q}`,
+  "VIDEOGRAPHER":    `https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?${Q}`,
+  "MAKEUP ARTIST":   `https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?${Q}`,
+  "DECORATOR":       `https://images.unsplash.com/photo-1478146059778-26028b07395a?${Q}`,
+  "DECOR":           `https://images.unsplash.com/photo-1478146059778-26028b07395a?${Q}`,
+  "CATERER":         `https://images.unsplash.com/photo-1555244162-803834f70033?${Q}`,
+  "DJ":              `https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?${Q}`,
+  "MEHENDI":         `https://images.unsplash.com/photo-1601197405183-66c8ee1c4c5b?${Q}`,
+  "CHOREOGRAPHER":   `https://images.unsplash.com/photo-1547153760-18fc86324498?${Q}`,
+  "WEDDING PLANNERS":`https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?${Q}`,
+  "FLORIST":         `https://images.unsplash.com/photo-1487530811015-780c2d55fe70?${Q}`,
+  "JEWELLERY":       `https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?${Q}`,
+  "CAKE":            `https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?${Q}`,
+  "BAND":            `https://images.unsplash.com/photo-1514525253161-7a46d19cd819?${Q}`,
+  "FIREWORKS":       `https://images.unsplash.com/photo-1467810563316-b5476525c0f9?${Q}`,
+  "DEFAULT":         `https://images.unsplash.com/photo-1606216794074-735e91aa2c92?${Q}`,
+};
+const VENUE_IMAGES: Record<string, string> = {
+  "RESORT":          `https://images.unsplash.com/photo-1571896349842-33c89424de2d?${Q}`,
+  "HOTEL":           `https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?${Q}`,
+  "BANQUET":         `https://images.unsplash.com/photo-1478146059778-26028b07395a?${Q}`,
+  "BANQUET HALL":    `https://images.unsplash.com/photo-1478146059778-26028b07395a?${Q}`,
+  "FARMHOUSE":       `https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?${Q}`,
+  "PALACE":          `https://images.unsplash.com/photo-1582719508461-905c673771fd?${Q}`,
+  "CLUB":            `https://images.unsplash.com/photo-1519225421980-715cb0215aed?${Q}`,
+  "DEFAULT":         `https://images.unsplash.com/photo-1519167758481-83f550bb49b3?${Q}`,
+};
+
 export default function Home() {
   useMeta();
   const [, navigate] = useLocation();
@@ -67,6 +98,11 @@ export default function Home() {
   const [geoLoading, setGeoLoading] = useState(false);
   const [geoLat, setGeoLat] = useState<number | null>(null);
   const [geoLon, setGeoLon] = useState<number | null>(null);
+  const [recentItems, setRecentItems] = useState<RecentItem[]>([]);
+
+  useEffect(() => {
+    setRecentItems(getRecentlyViewed());
+  }, []);
 
   const detectLocation = () => {
     if (!navigator.geolocation) return;
@@ -592,6 +628,83 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* RECENTLY VIEWED */}
+      {recentItems.length > 0 && (
+        <section className="py-14 md:py-20 px-6 md:px-12 bg-[#0a0804] border-t border-white/5">
+          <div className="max-w-7xl mx-auto">
+            {/* Header */}
+            <div className="flex items-center justify-between mb-8 md:mb-10">
+              <div className="flex items-center gap-3">
+                <Clock className="w-4 h-4 text-primary/70" />
+                <p className="font-cinzel text-[10px] sm:text-[11px] tracking-[0.35em] text-primary/70 uppercase">Recently Viewed</p>
+              </div>
+              <div className="flex items-center gap-6">
+                <Link href="/vendors" className="font-cinzel text-[9px] tracking-[0.2em] uppercase text-white/40 hover:text-primary transition-colors">
+                  All Vendors
+                </Link>
+                <Link href="/venues" className="font-cinzel text-[9px] tracking-[0.2em] uppercase text-white/40 hover:text-primary transition-colors">
+                  All Venues
+                </Link>
+              </div>
+            </div>
+
+            {/* Cards */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
+              {recentItems.map((item, idx) => {
+                const img = item.type === "venue"
+                  ? VENUE_IMAGES[item.venueType?.toUpperCase() ?? ""] ?? VENUE_IMAGES["DEFAULT"]
+                  : VENDOR_IMAGES[item.category?.toUpperCase() ?? ""] ?? VENDOR_IMAGES["DEFAULT"];
+                const href = item.type === "vendor"
+                  ? `/vendors?search=${encodeURIComponent(item.name)}`
+                  : `/venues?search=${encodeURIComponent(item.name)}`;
+                const badge = item.type === "venue" ? (item.venueType ?? "Venue") : (item.category ?? "Vendor");
+
+                return (
+                  <motion.div
+                    key={item.id}
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.4, delay: idx * 0.07 }}
+                  >
+                    <Link href={href} className="block group relative overflow-hidden rounded-sm border border-white/8 hover:border-primary/40 transition-all duration-400 hover:-translate-y-0.5 hover:shadow-[0_8px_30px_rgba(0,0,0,0.5)]">
+                      {/* Image */}
+                      <div className="relative h-36 sm:h-44 overflow-hidden">
+                        <img
+                          src={img}
+                          alt={item.name}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#080604] via-[#080604]/30 to-transparent" />
+                        {/* Type badge */}
+                        <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5 bg-black/60 backdrop-blur-sm border border-white/10 px-2 py-0.5">
+                          {item.type === "venue"
+                            ? <Building2 className="w-2.5 h-2.5 text-primary/80" />
+                            : <Sparkles className="w-2.5 h-2.5 text-primary/80" />
+                          }
+                          <span className="font-cinzel text-[7px] tracking-[0.18em] uppercase text-primary/90">{item.type}</span>
+                        </div>
+                      </div>
+
+                      {/* Info */}
+                      <div className="px-3 py-3 bg-[#0f0c08]">
+                        <p className="font-cinzel text-[10px] tracking-[0.15em] text-primary/60 uppercase truncate mb-1">{badge}</p>
+                        <p className="font-cormorant text-base text-white/90 font-semibold leading-tight truncate">{item.name}</p>
+                        {item.city && (
+                          <div className="flex items-center gap-1 mt-1.5">
+                            <MapPin className="w-2.5 h-2.5 text-white/30 shrink-0" />
+                            <span className="font-manrope text-[11px] text-white/45 truncate capitalize">{item.city.toLowerCase()}</span>
+                          </div>
+                        )}
+                      </div>
+                    </Link>
+                  </motion.div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* SECTION 6: DREAM WEDDINGS */}
       <section className="py-16 md:py-32 px-6 md:px-12 bg-[#0d0a07]">
