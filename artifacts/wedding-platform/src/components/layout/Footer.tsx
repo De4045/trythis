@@ -94,8 +94,19 @@ export function Footer() {
                 className="object-contain"
                 style={{ width: 96, height: 96 }}
               />
-            <h2 className="font-cormorant text-4xl md:text-6xl text-white font-light">
-              <span className="text-primary italic">Book</span> My Squad
+            <h2
+              className="font-cormorant text-5xl md:text-7xl font-bold italic"
+              style={{
+                background: "linear-gradient(90deg, #b8860b 0%, #ffd700 25%, #fffacd 50%, #ffd700 75%, #b8860b 100%)",
+                backgroundSize: "200% auto",
+                WebkitBackgroundClip: "text",
+                WebkitTextFillColor: "transparent",
+                backgroundClip: "text",
+                animation: "goldShine 3s linear infinite",
+                filter: "drop-shadow(0 0 10px rgba(255,215,0,0.6))",
+              }}
+            >
+              Book My Squad
             </h2>
           </Link>
           <p className="font-manrope text-white/45 text-sm tracking-widest uppercase">Premium Event Planning</p>

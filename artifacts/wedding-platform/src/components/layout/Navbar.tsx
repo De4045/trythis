@@ -134,8 +134,20 @@ export function Navbar() {
                 className="object-contain flex-shrink-0"
                 style={{ width: 64, height: 64 }}
               />
-            <span className="font-cormorant text-3xl md:text-4xl font-semibold tracking-wide text-white hidden sm:block">
-              <span className="text-primary italic">Book</span> My Squad
+            <span
+              className="font-cormorant text-4xl md:text-5xl font-bold tracking-wide hidden sm:block italic"
+              style={{
+                background: "linear-gradient(90deg, #b8860b 0%, #ffd700 25%, #fffacd 50%, #ffd700 75%, #b8860b 100%)",
+                backgroundSize: "200% auto",
+                WebkitBackgroundClip: "text",
+                WebkitTextFillColor: "transparent",
+                backgroundClip: "text",
+                animation: "goldShine 3s linear infinite",
+                textShadow: "none",
+                filter: "drop-shadow(0 0 8px rgba(255,215,0,0.55))",
+              }}
+            >
+              Book My Squad
             </span>
           </Link>
 
