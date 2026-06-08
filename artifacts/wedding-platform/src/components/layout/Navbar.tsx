@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "wouter";
 import { Search, Menu, X, ChevronDown, User, LogOut, Heart, LayoutDashboard, ShieldCheck, Briefcase, Building2, Bell, MapPin, ArrowRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import bmsLogo from "@assets/image_1779796530645.png";
 import { useAuth } from "@/context/AuthContext";
 import { useNotifications } from "@/context/NotificationContext";
 
@@ -126,7 +127,21 @@ export function Navbar() {
           style={{ height: "88px" }}
         >
           {/* Logo */}
-          <Link href="/" className="flex items-center cursor-pointer flex-shrink-0 overflow-visible">
+          <Link href="/" className="flex items-center gap-2.5 cursor-pointer flex-shrink-0">
+            <div
+              className="relative flex-shrink-0"
+              style={{
+                borderRadius: "50%",
+                boxShadow: "0 0 12px rgba(255,215,0,0.45), 0 0 24px rgba(184,134,11,0.2)",
+              }}
+            >
+              <img
+                src={bmsLogo}
+                alt="BMS"
+                className="rounded-full object-cover"
+                style={{ width: 46, height: 46 }}
+              />
+            </div>
             <span
               className="font-cormorant text-3xl lg:text-4xl font-bold tracking-wide italic whitespace-nowrap"
               style={{
