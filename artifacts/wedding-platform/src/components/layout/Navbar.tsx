@@ -2,7 +2,6 @@ import { useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "wouter";
 import { Search, Menu, X, ChevronDown, User, LogOut, Heart, LayoutDashboard, ShieldCheck, Briefcase, Building2, Bell, MapPin, ArrowRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import bmsLogo from "@assets/image_1779796530645.png";
 import { useAuth } from "@/context/AuthContext";
 import { useNotifications } from "@/context/NotificationContext";
 
@@ -127,15 +126,9 @@ export function Navbar() {
           style={{ height: "88px" }}
         >
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-3 cursor-pointer flex-shrink-0 overflow-visible">
-            <img
-                src={bmsLogo}
-                alt="Book My Squad"
-                className="object-contain flex-shrink-0"
-                style={{ width: 64, height: 64 }}
-              />
+          <Link href="/" className="flex items-center cursor-pointer flex-shrink-0 overflow-visible">
             <span
-              className="font-cormorant text-4xl md:text-5xl font-bold tracking-wide hidden sm:block italic"
+              className="font-cormorant text-3xl lg:text-4xl font-bold tracking-wide italic whitespace-nowrap"
               style={{
                 background: "linear-gradient(90deg, #b8860b 0%, #ffd700 25%, #fffacd 50%, #ffd700 75%, #b8860b 100%)",
                 backgroundSize: "200% auto",
@@ -152,12 +145,12 @@ export function Navbar() {
           </Link>
 
           {/* Desktop Nav Links */}
-          <nav className="hidden lg:flex flex-1 items-center justify-center gap-6 xl:gap-8 px-8">
+          <nav className="hidden lg:flex flex-1 items-center justify-center gap-4 xl:gap-6 px-4 xl:px-6">
             {navLinks.map((link) => (
               <Link
                 key={link.label}
                 href={link.href}
-                className="relative font-cinzel text-[12px] tracking-[0.2em] uppercase text-white/90 hover:text-primary transition-colors duration-300 whitespace-nowrap pb-1 after:absolute after:bottom-0 after:left-0 after:h-px after:w-0 after:bg-primary hover:after:w-full after:transition-all after:duration-300"
+                className="relative font-cinzel text-[11px] tracking-[0.15em] uppercase text-white/90 hover:text-primary transition-colors duration-300 whitespace-nowrap pb-1 after:absolute after:bottom-0 after:left-0 after:h-px after:w-0 after:bg-primary hover:after:w-full after:transition-all after:duration-300"
               >
                 {link.label}
               </Link>
