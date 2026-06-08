@@ -1,5 +1,6 @@
 import { Link } from "wouter";
 import { Facebook, Instagram, Twitter, Youtube, MapPin, Phone, AlertCircle } from "lucide-react";
+import bmsLogo from "@assets/image_1779796530645.png";
 
 const DISCOVER_LINKS: Record<string, string> = {
   "Venues": "/venues",
@@ -87,6 +88,19 @@ export function Footer() {
         <div className="text-center mb-14 md:mb-20">
           <div className="font-cinzel text-[10px] tracking-[0.5em] text-primary/60 uppercase mb-4">✦ Est. 2024 ✦</div>
           <Link href="/" className="flex flex-col items-center gap-3 mb-4 cursor-pointer">
+            <div
+              style={{
+                borderRadius: "50%",
+                boxShadow: "0 0 16px rgba(255,215,0,0.5), 0 0 32px rgba(184,134,11,0.25)",
+              }}
+            >
+              <img
+                src={bmsLogo}
+                alt="BMS"
+                className="rounded-full object-cover"
+                style={{ width: 80, height: 80 }}
+              />
+            </div>
             <h2
               className="font-cormorant text-5xl md:text-7xl font-bold italic"
               style={{

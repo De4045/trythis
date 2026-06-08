@@ -4,6 +4,7 @@ import { useToast } from "@/hooks/use-toast";
 import { User, Lock, Eye, EyeOff, ArrowLeft, CheckCircle, Mail, FileText, ExternalLink, AlertCircle } from "lucide-react";
 import { FaFacebook, FaGoogle } from "react-icons/fa";
 import { motion, AnimatePresence } from "framer-motion";
+import bmsLogo from "@assets/image_1779796530645.png";
 import { useAuth } from "@/context/AuthContext";
 
 const pageVariants = {
@@ -242,6 +243,19 @@ export default function Login() {
         >
           {/* Logo — desktop back link */}
           <Link href="/" className="flex items-center gap-3 mb-10 group">
+            <div
+              style={{
+                borderRadius: "50%",
+                boxShadow: "0 0 12px rgba(255,215,0,0.45), 0 0 24px rgba(184,134,11,0.2)",
+              }}
+            >
+              <img
+                src={bmsLogo}
+                alt="BMS"
+                className="rounded-full object-cover"
+                style={{ width: 46, height: 46 }}
+              />
+            </div>
             <span
               className="font-cormorant text-3xl font-bold italic"
               style={{
