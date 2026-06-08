@@ -69,6 +69,7 @@ export interface VendorLike {
   state?: string;
   contact?: string;
   image?: string;
+  charges?: string;
 }
 
 interface Props {
@@ -304,6 +305,12 @@ export function VendorDetailModal({ vendor, onClose, similarVendors, onSelect }:
               <div className="flex items-center gap-3">
                 <Building2 className="w-4 h-4 text-primary/50 shrink-0" />
                 <span className="font-manrope text-sm text-white/65">{vendor.company}</span>
+              </div>
+            )}
+            {vendor.charges && (
+              <div className="flex items-center gap-3">
+                <span className="w-4 h-4 text-primary/50 shrink-0 font-cinzel text-xs font-bold">₹</span>
+                <span className="font-manrope text-sm text-white/65">Starting from <span className="text-primary font-semibold">{vendor.charges}</span></span>
               </div>
             )}
             {vendor.contact && (
