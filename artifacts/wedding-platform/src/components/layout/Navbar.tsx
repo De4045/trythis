@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "wouter";
 import { Search, Menu, X, ChevronDown, User, LogOut, Heart, LayoutDashboard, ShieldCheck, Briefcase, Building2, Bell, MapPin, ArrowRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import bmsLogo from "@assets/image_1779796530645.png";
+import bmsLogo from "@assets/bms_logo_new.png";
 import { useAuth } from "@/context/AuthContext";
 import { useNotifications } from "@/context/NotificationContext";
 
@@ -128,18 +128,17 @@ export function Navbar() {
         >
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2.5 cursor-pointer flex-shrink-0">
-            <div
-              className="relative flex-shrink-0"
-              style={{
-                borderRadius: "50%",
-                boxShadow: "0 0 12px rgba(255,215,0,0.45), 0 0 24px rgba(184,134,11,0.2)",
-              }}
-            >
+            <div className="relative flex-shrink-0">
               <img
                 src={bmsLogo}
-                alt="BMS"
-                className="rounded-full object-cover"
-                style={{ width: 46, height: 46 }}
+                alt="Book My Squad"
+                className="object-contain"
+                style={{
+                  width: 56,
+                  height: 56,
+                  filter: "sepia(1) saturate(6) hue-rotate(350deg) brightness(1.3) drop-shadow(0 0 10px rgba(255,215,0,0.7)) drop-shadow(0 0 20px rgba(212,175,55,0.4))",
+                  animation: "goldLogoShine 2.5s ease-in-out infinite alternate",
+                }}
               />
             </div>
             <span
@@ -500,7 +499,16 @@ export function Navbar() {
           >
             {/* Header */}
             <div className="flex items-center justify-between px-7 py-6 border-b border-white/8">
-              <img src={bmsLogo} alt="BMS" className="object-contain flex-shrink-0" style={{ width: 40, height: 40 }} />
+              <img
+                src={bmsLogo}
+                alt="Book My Squad"
+                className="object-contain flex-shrink-0"
+                style={{
+                  width: 44,
+                  height: 44,
+                  filter: "sepia(1) saturate(6) hue-rotate(350deg) brightness(1.3) drop-shadow(0 0 8px rgba(255,215,0,0.6))",
+                }}
+              />
               <button
                 className="w-9 h-9 flex items-center justify-center border border-white/12 text-white/50 hover:text-primary hover:border-primary/40 transition-colors"
                 onClick={() => setMobileOpen(false)}
