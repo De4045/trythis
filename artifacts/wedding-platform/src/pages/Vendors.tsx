@@ -88,6 +88,7 @@ function normalizeVendorCityFilter(value: string) {
   const raw = (value || "").trim().toLowerCase();
   if (!raw) return "";
   if (raw.includes("goa")) return "goa";
+  if (raw === "gurgaon" || raw === "gurugram") return "gurugram";
   return raw;
 }
 
@@ -536,10 +537,16 @@ export default function Vendors() {
   , [vendors]);
 
   const uniqueCities = useMemo(() => {
+    const CITY_ALIASES: Record<string, string> = {
+      gurgaon: "Gurugram",
+    };
     const normalized = vendors
       .map(v => (v.city || "").trim())
       .filter(Boolean)
-      .map(c => c.charAt(0).toUpperCase() + c.slice(1).toLowerCase());
+      .map(c => {
+        const lower = c.toLowerCase();
+        return CITY_ALIASES[lower] ?? (c.charAt(0).toUpperCase() + c.slice(1).toLowerCase());
+      });
     return [...new Set(normalized)].sort();
   }, [vendors]);
 
