@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import bmsLogo from "@assets/image_1779796530645.png";
+import bmsLogo from "@assets/bms_logo_new.png";
 
 interface Props {
   onComplete: () => void;
@@ -121,7 +121,12 @@ export function SplashScreen({ onComplete }: Props) {
               animate={{ scale: 1, opacity: 1 }}
               transition={{ duration: 0.8, delay: 0.25 }}
               className="object-contain"
-              style={{ width: 108, height: 108 }}
+              style={{
+                width: 108,
+                height: 108,
+                filter: "sepia(1) saturate(6) hue-rotate(350deg) brightness(1.3) drop-shadow(0 0 16px rgba(255,215,0,0.8)) drop-shadow(0 0 32px rgba(212,175,55,0.5))",
+                animation: "goldLogoShine 2.5s ease-in-out infinite alternate",
+              }}
             />
 
             {/* Brand name — BOOK MY SQUAD */}
