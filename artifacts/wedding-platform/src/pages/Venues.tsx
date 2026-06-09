@@ -86,7 +86,7 @@ function normalizeVenueCityFilter(value: string) {
 export default function Venues() {
   const { has, toggle } = useShortlist();
   const { user } = useAuth();
-  const [venues, setVenues]         = useState<Venue[]>([]);
+  const [venues, setVenues]         = useState<Venue[]>(STATIC_VENUES);
   const [search, setSearch]         = useState("");
   const [cityFilter, setCityFilter]  = useState("");
   const [typeFilter, setTypeFilter]  = useState("");
@@ -97,32 +97,30 @@ export default function Venues() {
 
   useMeta({ title: "Venues", description: "Discover India's most exquisite wedding venues. Browse hotels, banquet halls, resorts and more across all major cities.", keywords: "wedding venues india, banquet halls, wedding venues" });
 
-  // Load venue data from Excel or fallback to API/static data
+  // Load venue data — static data is authoritative; Excel/API can supplement if larger
   useEffect(() => {
     let active = true;
     const loadVenues = async () => {
       try {
         const excelVenues = await loadVenueDataFromExcel(`${BASE}/excel/venue2.xlsx`);
-        if (active && excelVenues.length > 0) {
+        if (active && excelVenues.length > STATIC_VENUES.length) {
           setVenues(excelVenues);
           return;
         }
       } catch {
-        // fallback to API/static data
+        // fallback
       }
 
       try {
         const response = await fetch(`${BASE}/api/venues`, { credentials: "include" });
         const data = await response.json();
-        if (active && Array.isArray(data?.venues) && data.venues.length > 0) {
+        if (active && Array.isArray(data?.venues) && data.venues.length > STATIC_VENUES.length) {
           setVenues(data.venues);
           return;
         }
       } catch {
         // ignore
       }
-
-      if (active) setVenues(STATIC_VENUES);
     };
     loadVenues();
     return () => { active = false; };
