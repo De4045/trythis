@@ -535,9 +535,13 @@ export default function Vendors() {
     [...new Set(vendors.map(v => normalizeCategory(v.category)))].sort()
   , [vendors]);
 
-  const uniqueCities = useMemo(() =>
-    [...new Set(vendors.map(v => v.city).filter(Boolean))].sort()
-  , [vendors]);
+  const uniqueCities = useMemo(() => {
+    const normalized = vendors
+      .map(v => (v.city || "").trim())
+      .filter(Boolean)
+      .map(c => c.charAt(0).toUpperCase() + c.slice(1).toLowerCase());
+    return [...new Set(normalized)].sort();
+  }, [vendors]);
 
   const filtered = useMemo(() => {
     const q = search.toLowerCase().trim();
