@@ -1,3 +1,15 @@
+import path from "path";
+import { fileURLToPath } from "url";
+import dotenv from "dotenv";
+
+const envPath = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "../../../.env",
+);
+dotenv.config({ path: envPath });
+if (!process.env.DATABASE_URL) {
+  dotenv.config();
+}
 import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
 import * as schema from "./schema";
@@ -19,8 +31,8 @@ if (!process.env.DATABASE_URL) {
 
 export const pool = process.env.DATABASE_URL
   ? new Pool({ connectionString: process.env.DATABASE_URL })
-  : (null as unknown as pg.Pool);
+  : null;
 
-export const db = process.env.DATABASE_URL
+export const db = pool
   ? drizzle(pool, { schema })
-  : (null as unknown as ReturnType<typeof drizzle<typeof schema>>);
+  : null;

@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "export NODE_ENV=development && pnpm run build && pnpm run start",
+    "dev": "set NODE_ENV=development && pnpm run build && pnpm run start",
     "build": "node ./build.mjs",
     "start": "node --enable-source-maps ./dist/index.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit"
@@ -19,6 +19,7 @@
     "express": "^5",
     "express-rate-limit": "^8.5.1",
     "express-session": "^1.19.0",
+    "google-auth-library": "^10.7.0",
     "helmet": "^8.1.0",
     "nodemailer": "^8.0.7",
     "openai": "^6.37.0",

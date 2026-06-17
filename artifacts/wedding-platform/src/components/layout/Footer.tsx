@@ -5,6 +5,8 @@ import bmsLogo from "@assets/bms_logo_new.png";
 const DISCOVER_LINKS: Record<string, string> = {
   "Venues": "/venues",
   "Vendors": "/vendors",
+  "Wedding Planners": "/wedding-planners",
+  "Photographers": "/photographers",
   "Weddings": "/weddings",
   "Blog": "/blog",
   "Photos": "/photos",

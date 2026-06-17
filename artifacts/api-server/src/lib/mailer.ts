@@ -269,3 +269,26 @@ export async function sendVendorEnquiryAlert(enquiry: {
     logger.error({ err, vendorName: enquiry.vendorName }, "Failed to send vendor enquiry alert");
   }
 }
+export async function sendOTPEmail(to: string, otp: string) {
+  if (!transporter) return;
+
+  try {
+    await transporter.sendMail({
+      from: `Book My Squad <${FROM_EMAIL}>`,
+      to,
+      subject: "Verify Your Email - Book My Squad",
+      html: `
+        <div style="font-family:sans-serif;padding:20px">
+          <h2>Email Verification</h2>
+          <p>Your verification code is:</p>
+          <h1 style="color:#d4af37;">${otp}</h1>
+          <p>This OTP expires in 10 minutes.</p>
+        </div>
+      `,
+    });
+
+    logger.info({ to }, "OTP email sent");
+  } catch (err) {
+    logger.error({ err, to }, "Failed to send OTP email");
+  }
+}

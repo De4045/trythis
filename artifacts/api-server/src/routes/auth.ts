@@ -1,3 +1,6 @@
+import { db, usersTable } from "@workspace/db";
+import { eq } from "drizzle-orm";
+import { sendOTPEmail } from "../lib/mailer.js";
 import { Router, type IRouter } from "express";
 import bcrypt from "bcryptjs";
 import {
@@ -16,7 +19,11 @@ import {
 import { requireAuth, requireAdmin } from "../middlewares/auth.js";
 
 const router: IRouter = Router();
+import { OAuth2Client } from "google-auth-library";
 
+const googleClient = new OAuth2Client(
+  "878330795626-rvn8d4timbbcj8ljmdc74tl42brf87gk.apps.googleusercontent.com"
+);
 const SALT_ROUNDS = 12;
 
 router.post("/auth/register", async (req, res) => {
@@ -64,6 +71,13 @@ router.post("/auth/register", async (req, res) => {
 
   const assignedRole: "user" | "vendor" | "venue" =
     role === "vendor" ? "vendor" : role === "venue" ? "venue" : "user";
+  
+  const otp = Math.floor(100000 + Math.random() * 900000).toString();
+  console.log("================================");
+  console.log("EMAIL:", emailLower);
+  console.log("OTP:", otp);
+  console.log("================================");
+  const otpExpiry = new Date(Date.now() + 10 * 60 * 1000);
 
   const user = await createUser({
     name: trimmedName,
@@ -71,13 +85,300 @@ router.post("/auth/register", async (req, res) => {
     passwordHash,
     role: assignedRole,
   });
+  
+  await db
+  ?.update(usersTable)
+  .set({
+    otpCode: otp,
+    otpExpiry,
+    emailVerified: false,
+  })
+  .where(eq(usersTable.id, user.id));
+  
+  await sendOTPEmail(user.email, otp);
 
   const session = req.session as unknown as Record<string, unknown>;
   session["userId"] = user.id;
 
   req.log.info({ userId: user.id, role: assignedRole }, "New user registered");
 
-  res.status(201).json(safeUser(user));
+  res.status(201).json({
+  message: "Account created. Please verify OTP sent to your email.",
+  email: user.email,
+});
+});
+
+router.post("/auth/verify-otp", async (req, res) => {
+  const { email, otp } = req.body;
+  console.log("EMAIL:", email);
+  console.log("OTP FROM UI:", otp);
+
+  const user = await getUserByEmail(email);
+  console.log("USER:", user);
+  console.log("DB OTP:", user?.otpCode);
+
+  if (!user) {
+    res.status(404).json({ error: "User not found" });
+    return;
+  }
+
+  if (user.otpCode !== otp) {
+    res.status(400).json({ error: "Invalid OTP" });
+    return;
+  }
+
+  if (!user.otpExpiry || new Date(user.otpExpiry) < new Date()) {
+    res.status(400).json({ error: "OTP expired" });
+    return;
+  }
+
+  await db
+    ?.update(usersTable)
+    .set({
+      emailVerified: true,
+      otpCode: null,
+      otpExpiry: null,
+    })
+    .where(eq(usersTable.id, user.id));
+
+  res.json({
+    success: true,
+    message: "Email verified successfully",
+    name: user.name,
+    email: user.email,
+    role: user.role,
+  });
+});
+
+router.post("/auth/resend-otp", async (req, res) => {
+  const { email } = req.body;
+
+  const user = await getUserByEmail(email);
+
+  if (!user) {
+    return res.status(404).json({
+      error: "User not found",
+    });
+  }
+
+  if (user.emailVerified) {
+    return res.status(400).json({
+      error: "Email already verified",
+    });
+  }
+
+  const otp = Math.floor(100000 + Math.random() * 900000).toString();
+
+  const otpExpiry = new Date(Date.now() + 10 * 60 * 1000);
+
+  await db
+    ?.update(usersTable)
+    .set({
+      otpCode: otp,
+      otpExpiry,
+    })
+    .where(eq(usersTable.id, user.id));
+
+  console.log("================================");
+  console.log("RESEND OTP EMAIL:", email);
+  console.log("NEW OTP:", otp);
+  console.log("================================");
+
+  // SMTP ready hone par enable karna
+  await sendOTPEmail(email, otp);
+
+  return res.json({
+    success: true,
+    message: "OTP resent successfully",
+  });
+});
+
+router.post("/auth/forgot-password", async (req, res) => {
+  try{
+  const { email } = req.body;
+
+  const user = await getUserByEmail(email);
+
+  if (!user) {
+    res.status(404).json({ 
+      error: "User not found",
+    });
+    return;
+  }
+
+  const otp = Math.floor(100000 + Math.random() * 900000).toString();
+
+  const otpExpiry = new Date(Date.now() + 10 * 60 * 1000);
+
+  await db
+    ?.update(usersTable)
+    .set({
+      otpCode: otp,
+      otpExpiry,
+    })
+    .where(eq(usersTable.id, user.id));
+
+  console.log("================================");
+  console.log("PASSWORD RESET EMAIL:", email);
+  console.log("RESET OTP:", otp);
+  console.log("================================");
+
+  // SMTP ready hone par uncomment karna
+  // await sendOTPEmail(email, otp);
+
+  res.json({
+    success: true,
+    message: "Reset OTP sent successfully",
+  });
+}catch (error) {
+    console.error("FORGOT PASSWORD ERROR:", error);
+
+    return res.status(500).json({
+      error: String(error),
+    });
+  }
+
+});
+
+router.post("/auth/verify-reset-otp", async (req, res) => {
+  const { email, otp } = req.body;
+
+  const user = await getUserByEmail(email);
+
+  if (!user) {
+    return res.status(404).json({
+      error: "User not found",
+    });
+  }
+
+  if (user.otpCode !== otp) {
+    return res.status(400).json({
+      error: "Invalid OTP",
+    });
+  }
+
+  if (!user.otpExpiry || new Date(user.otpExpiry) < new Date()) {
+    return res.status(400).json({
+      error: "OTP expired",
+    });
+  }
+
+  return res.json({
+    success: true,
+    message: "OTP verified",
+  });
+});
+
+
+
+router.post("/auth/reset-password", async (req, res) => {
+  const { email, otp, newPassword } = req.body;
+
+  const user = await getUserByEmail(email);
+
+  if (!user) {
+    res.status(404).json({
+      error: "User not found",
+    });
+    return;
+  }
+
+  if (user.otpCode !== otp) {
+    res.status(400).json({
+      error: "Invalid OTP",
+    });
+    return;
+  }
+
+  if (!user.otpExpiry || new Date(user.otpExpiry) < new Date()) {
+    res.status(400).json({
+      error: "OTP expired",
+    });
+    return;
+  }
+
+  const passwordError = validatePasswordStrength(newPassword);
+
+  if (passwordError) {
+    res.status(400).json({
+      error: passwordError,
+    });
+    return;
+  }
+
+  const passwordHash = await bcrypt.hash(newPassword, SALT_ROUNDS);
+
+  await db
+    ?.update(usersTable)
+    .set({
+      passwordHash,
+      otpCode: null,
+      otpExpiry: null,
+    })
+    .where(eq(usersTable.id, user.id));
+
+  res.json({
+    success: true,
+    message: "Password reset successful",
+  });
+});
+
+router.post("/auth/google", async (req, res) => {
+  try {
+    const { accessToken } = req.body;
+
+    const response = await fetch(
+      "https://www.googleapis.com/oauth2/v3/userinfo",
+      {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
+      }
+    );
+
+    const profile = (await response.json()) as {
+      email?: string;
+      name?: string;
+    };
+
+    const email = profile.email;
+    const name = profile.name;
+
+    if (!email) {
+      return res.status(400).json({
+        error: "Google account email not found",
+      });
+    }
+
+    let user = await getUserByEmail(email);
+
+    if (!user) {
+      user = await createUser({
+        name: name || "Google User",
+        email,
+        passwordHash: "",
+        role: "user",
+      });
+
+      await db
+        ?.update(usersTable)
+        .set({
+          emailVerified: true,
+        })
+        .where(eq(usersTable.id, user.id));
+    }
+
+    const session = req.session as any;
+    session.userId = user.id;
+
+    res.json(safeUser(user));
+  } catch (error) {
+    console.error("Google Login Error:", error);
+
+    res.status(500).json({
+      error: "Google login failed",
+    });
+  }
 });
 
 router.post("/auth/login", async (req, res) => {
@@ -126,6 +427,13 @@ router.post("/auth/login", async (req, res) => {
     }
     return;
   }
+
+  if (!user.emailVerified) {
+  res.status(403).json({
+    error: "Please verify your email before logging in.",
+  });
+  return;
+}
 
   if (!user.isActive) {
     res

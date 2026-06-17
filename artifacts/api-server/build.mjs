@@ -100,6 +100,7 @@ async function buildAll() {
       "puppeteer",
       "puppeteer-core",
       "electron",
+      "google-auth-library",
     ],
     sourcemap: "linked",
     plugins: [

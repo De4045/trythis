@@ -6,6 +6,7 @@ import { FaFacebook, FaGoogle } from "react-icons/fa";
 import { motion, AnimatePresence } from "framer-motion";
 import bmsLogo from "@assets/bms_logo_new.png";
 import { useAuth } from "@/context/AuthContext";
+import { useGoogleLogin } from "@react-oauth/google";
 
 const pageVariants = {
   initial: { opacity: 0, y: 24 },
@@ -64,8 +65,45 @@ function FloatingInput({
 
 export default function Login() {
   const [, navigate] = useLocation();
-  const { login, register } = useAuth();
+  const { login, updateUser, refreshUser } = useAuth();
   const { toast } = useToast();
+
+  const googleLogin = useGoogleLogin({
+  onSuccess: async (tokenResponse) => {
+    const res = await fetch("/api/auth/google", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      credentials: "include",
+      body: JSON.stringify({
+        accessToken: tokenResponse.access_token,
+      }),
+    });
+
+    const user = await res.json();
+    toast({
+      title: "Google Login Success",
+      description: `Welcome ${user.name ?? user.email}`,
+    });
+    const redirectTo =
+    user.role === "admin"
+    ? "/portal/admin"
+    : user.role === "vendor"
+    ? "/portal/vendor"
+    : user.role === "venue"
+    ? "/portal/venue"
+    : "/portal/profile";
+    window.location.href = redirectTo;
+  },
+
+  onError: () => {
+    toast({
+      title: "Google Login Failed",
+      variant: "destructive",
+    });
+  }, 
+});
 
   const [tab, setTab] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
@@ -78,6 +116,144 @@ export default function Login() {
   const [successName, setSuccessName] = useState("");
   const [gstin, setGstin] = useState("");
   const [gstinValid, setGstinValid] = useState<null | boolean>(null);
+
+  // ── Forgot Password OTP flow ──
+  const [forgotStep, setForgotStep] = useState<"idle" | "email" | "otp" | "reset" | "done">("idle");
+  const [forgotEmail, setForgotEmail] = useState("");
+  const [forgotToken, setForgotToken] = useState("");
+  const [forgotOtp, setForgotOtp] = useState("");
+  const [resetToken, setResetToken] = useState("");
+  const [newPwd, setNewPwd] = useState("");
+  const [showNewPwd, setShowNewPwd] = useState(false);
+  const [forgotLoading, setForgotLoading] = useState(false);
+  const [forgotError, setForgotError] = useState("");
+
+  const openForgot = () => {
+    setForgotEmail(email);
+    setForgotOtp("");
+    setForgotToken("");
+    setResetToken("");
+    setNewPwd("");
+    setForgotError("");
+    setForgotStep("email");
+  };
+
+  const closeForgot = () => setForgotStep("idle");
+
+  const sendForgotOtp = async () => {
+    setForgotLoading(true);
+    setForgotError("");
+    try {
+      const r = await fetch("/api/auth/forgot-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: forgotEmail.trim() }),
+      });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error);
+      setForgotToken(d.token);
+      setForgotStep("otp");
+    } catch (e) {
+      setForgotError(e instanceof Error ? e.message : "Failed to send OTP.");
+    } finally {
+      setForgotLoading(false);
+    }
+  };
+
+  const verifyForgotOtp = async () => {
+    setForgotLoading(true);
+    setForgotError("");
+    try {
+      const r = await fetch("/api/auth/verify-reset-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: forgotEmail, otp: forgotOtp.trim() }),
+      });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error);
+      setResetToken(d.resetToken);
+      setForgotStep("reset");
+    } catch (e) {
+      setForgotError(e instanceof Error ? e.message : "OTP verification failed.");
+    } finally {
+      setForgotLoading(false);
+    }
+  };
+
+  const doResetPassword = async () => {
+    setForgotLoading(true);
+    setForgotError("");
+    try {
+      const r = await fetch("/api/auth/reset-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: forgotEmail, otp: forgotOtp, newPassword: newPwd }),
+      });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error);
+      setForgotStep("done");
+    } catch (e) {
+      setForgotError(e instanceof Error ? e.message : "Password reset failed.");
+    } finally {
+      setForgotLoading(false);
+    }
+  };
+
+  // ── Email Verification (signup) ──
+  const [showVerify, setShowVerify] = useState(false);
+  const [verifyToken, setVerifyToken] = useState("");
+  const [verifyOtp, setVerifyOtp] = useState("");
+  const [verifyLoading, setVerifyLoading] = useState(false);
+  const [verifyError, setVerifyError] = useState("");
+  const [pendingEmail, setPendingEmail] = useState("");
+  const [pendingFirstName, setPendingFirstName] = useState("");
+
+  const verifyEmailOtp = async () => {
+    setVerifyLoading(true);
+    setVerifyError("");
+    try {
+      const r = await fetch("/api/auth/verify-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: pendingEmail, otp: verifyOtp.trim() }),
+      });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error);
+      setShowVerify(false);
+      setSuccessName(d.name?.split(" ")[0] ?? pendingFirstName);
+      setSuccess(true);
+      // Refresh user state from server (ensures session is present and full user object)
+      const refreshed = await refreshUser();
+      // fallback to data returned from verify endpoint if refresh didn't return user
+      const roleToUse = refreshed?.role ?? d.role;
+      const redirectTo =
+        roleToUse === "admin"  ? "/portal/admin" :
+        roleToUse === "vendor" ? "/portal/vendor" :
+        roleToUse === "venue"  ? "/portal/venue"  : "/portal/profile";
+      setTimeout(() => navigate(redirectTo), 2000);
+    } catch (e) {
+      setVerifyError(e instanceof Error ? e.message : "Verification failed.");
+    } finally {
+      setVerifyLoading(false);
+    }
+  };
+
+  const resendVerificationOtp = async () => {
+    setVerifyError("");
+    try {
+      const r = await fetch("/api/auth/resend-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: pendingEmail }),
+      });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error);
+      toast({ title: "Code resent", description: "A new verification code has been sent to your email." });
+      setVerifyOtp("");
+    } catch (e) {
+      setVerifyError(e instanceof Error ? e.message : "Failed to resend code.");
+    }
+  };
 
   const GSTIN_REGEX = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
   const GSTIN_PORTAL = "https://services.gst.gov.in/services/searchtp";
@@ -103,21 +279,34 @@ export default function Login() {
     e.preventDefault();
     setLoading(true);
     try {
-      let userData;
       if (isSignUp) {
         if (!pwdChecks.every((c) => c.pass)) {
           throw new Error("Please meet all password requirements before continuing.");
         }
-        userData = await register(name.trim(), email.trim(), password, role);
-      } else {
-        userData = await login(email.trim(), password);
+        // Call register directly — server now returns verificationToken instead of user
+        const r = await fetch("/api/auth/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ name: name.trim(), email: email.trim(), password, role }),
+        });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error);
+        setVerifyToken(d.verificationToken);
+        setPendingEmail(email.trim());
+        setPendingFirstName(name.trim().split(" ")[0]);
+        setVerifyOtp("");
+        setVerifyError("");
+        setShowVerify(true);
+        return; // don't fall through to success
       }
+      const userData = await login(email.trim(), password);
       setSuccessName(userData.name.split(" ")[0]);
       setSuccess(true);
       const redirectTo =
         userData.role === "admin"  ? "/portal/admin" :
         userData.role === "vendor" ? "/portal/vendor" :
-        userData.role === "venue"  ? "/portal/venue"  : "/";
+        userData.role === "venue"  ? "/portal/venue"  : "/portal/profile";
       setTimeout(() => navigate(redirectTo), 2000);
     } catch (err) {
       toast({
@@ -129,6 +318,117 @@ export default function Login() {
       setLoading(false);
     }
   };
+
+  /* ── Email Verification Screen ── */
+  if (showVerify) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#080604] font-sans overflow-hidden px-4">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(212,175,55,0.07)_0%,transparent_65%)]" />
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55 }}
+          className="relative w-full max-w-sm z-10"
+        >
+          {/* Logo */}
+          <div className="text-center mb-8">
+            <p className="font-cinzel text-[10px] tracking-[0.5em] text-primary/60 uppercase mb-3">✦ BookMySquadd ✦</p>
+            <div className="w-10 h-px bg-primary/30 mx-auto" />
+          </div>
+
+          {/* Card */}
+          <div className="bg-white/[0.025] border border-white/10 rounded-sm p-8">
+            {/* Icon */}
+            <div className="flex justify-center mb-6">
+              <div className="w-16 h-16 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center shadow-[0_0_30px_rgba(212,175,55,0.15)]">
+                <Mail className="w-7 h-7 text-primary" />
+              </div>
+            </div>
+
+            <h2 className="font-cinzel text-center text-lg tracking-[0.15em] uppercase text-white mb-2">
+              Verify Your Email
+            </h2>
+            <p className="font-manrope text-center text-sm text-white/45 mb-7">
+              We sent a 6-digit code to{" "}
+              <span className="text-primary/80">{pendingEmail}</span>.<br />
+              Enter it below to activate your account.
+            </p>
+
+            {/* OTP Input */}
+            <div className="mb-5">
+              <label className="block font-cinzel text-[10px] tracking-[0.3em] text-primary/70 uppercase mb-2">
+                Verification Code
+              </label>
+              <input
+                type="text"
+                inputMode="numeric"
+                maxLength={6}
+                value={verifyOtp}
+                onChange={e => setVerifyOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                autoFocus
+                placeholder="——————"
+                className="w-full h-14 px-4 bg-white/[0.04] border border-white/10 font-manrope text-3xl text-white text-center tracking-[0.55em] placeholder:text-white/15 focus:outline-none focus:border-primary/60 transition-all duration-300 rounded-sm"
+              />
+            </div>
+
+            {/* Error */}
+            {verifyError && (
+              <motion.p
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="font-manrope text-xs text-red-400 flex items-center gap-1.5 mb-4"
+              >
+                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                {verifyError}
+              </motion.p>
+            )}
+
+            {/* Verify button */}
+            <motion.button
+              whileTap={{ scale: 0.98 }}
+              onClick={verifyEmailOtp}
+              disabled={verifyLoading || verifyOtp.length < 6}
+              className="w-full h-12 bg-primary text-black font-cinzel font-bold text-[11px] tracking-[0.25em] uppercase rounded-sm disabled:opacity-40 transition-opacity shadow-[0_4px_20px_rgba(212,175,55,0.2)] mb-4"
+            >
+              {verifyLoading ? (
+                <span className="flex items-center justify-center gap-3">
+                  <motion.span
+                    className="w-4 h-4 border-2 border-black/30 border-t-black rounded-full inline-block"
+                    animate={{ rotate: 360 }}
+                    transition={{ duration: 0.7, repeat: Infinity, ease: "linear" }}
+                  />
+                  Verifying…
+                </span>
+              ) : "Verify Email"}
+            </motion.button>
+
+            {/* Resend + back */}
+            <div className="flex items-center justify-between">
+              <button
+                type="button"
+                onClick={resendVerificationOtp}
+                className="font-manrope text-xs text-white/40 hover:text-primary transition-colors"
+              >
+                Resend code
+              </button>
+              <button
+                type="button"
+                onClick={() => { setShowVerify(false); setTab("signup"); }}
+                className="font-manrope text-xs text-white/40 hover:text-white/70 transition-colors flex items-center gap-1"
+              >
+                <ArrowLeft className="w-3 h-3" /> Back
+              </button>
+            </div>
+          </div>
+
+          {/* Expiry note */}
+          <p className="text-center font-manrope text-[11px] text-white/20 mt-5">
+            Code expires in 15 minutes
+          </p>
+        </motion.div>
+      </div>
+    );
+  }
 
   /* ── Success Screen ── */
   if (success) {
@@ -246,7 +546,7 @@ export default function Login() {
             <div>
               <img
                 src={bmsLogo}
-                alt="Book My Squad"
+                alt="BookMySquadd"
                 className="object-contain"
                 style={{
                   width: 56,
@@ -268,7 +568,7 @@ export default function Login() {
                 filter: "drop-shadow(0 0 8px rgba(255,215,0,0.55))",
               }}
             >
-              Book My Squad
+              BookMySquadd
             </span>
           </Link>
 
@@ -336,9 +636,8 @@ export default function Login() {
                   <label className="block font-cinzel text-[10px] tracking-[0.3em] text-primary/70 uppercase mb-3">
                     I am a…
                   </label>
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {([
-                      { value: "user",   label: "Couple",       sub: "Planning a wedding" },
                       { value: "vendor", label: "Vendor",       sub: "Photographer, makeup…" },
                       { value: "venue",  label: "Venue Manager",sub: "Hotel, resort, hall…" },
                     ] as const).map(opt => (
@@ -485,6 +784,7 @@ export default function Login() {
               <div className="flex justify-end -mt-1">
                 <button
                   type="button"
+                  onClick={openForgot}
                   className="font-manrope text-xs text-primary/70 hover:text-primary transition-colors"
                 >
                   Forgot password?
@@ -526,26 +826,25 @@ export default function Login() {
 
           {/* Social buttons */}
           <div className="flex gap-3">
-            <motion.button
-              type="button"
+            <motion.a
+              href="/api/auth/facebook"
               whileTap={{ scale: 0.97 }}
               whileHover={{ scale: 1.02 }}
-              onClick={() => toast({ title: "Coming Soon", description: "Facebook sign-in will be available soon. Please use email to continue." })}
-              className="flex-1 h-11 flex items-center justify-center gap-2.5 bg-white/[0.04] border border-white/10 text-white/70 hover:text-white hover:border-white/25 hover:bg-white/[0.07] transition-all duration-300 rounded-sm font-manrope text-sm"
+              className="flex-1 h-11 flex items-center justify-center gap-2.5 bg-white/[0.04] border border-white/10 text-white/70 hover:text-white hover:border-[#4267B2]/60 hover:bg-[#4267B2]/10 transition-all duration-300 rounded-sm font-manrope text-sm cursor-pointer"
             >
               <FaFacebook className="w-4 h-4 text-[#4267B2]" />
               Facebook
-            </motion.button>
+            </motion.a>
             <motion.button
-              type="button"
-              whileTap={{ scale: 0.97 }}
-              whileHover={{ scale: 1.02 }}
-              onClick={() => toast({ title: "Coming Soon", description: "Google sign-in will be available soon. Please use email to continue." })}
-              className="flex-1 h-11 flex items-center justify-center gap-2.5 bg-white/[0.04] border border-white/10 text-white/70 hover:text-white hover:border-white/25 hover:bg-white/[0.07] transition-all duration-300 rounded-sm font-manrope text-sm"
-            >
+            type="button"
+            onClick={() => googleLogin()}
+            whileTap={{ scale: 0.97 }}
+            whileHover={{ scale: 1.02 }}
+            className="flex-1 h-11 flex items-center justify-center gap-2.5 bg-white/[0.04] border border-white/10 text-white/70 hover:text-white hover:border-[#EA4335]/60 hover:bg-[#EA4335]/10 transition-all duration-300 rounded-sm font-manrope text-sm cursor-pointer"
+             >
               <FaGoogle className="w-4 h-4 text-[#EA4335]" />
               Google
-            </motion.button>
+              </motion.button>
           </div>
 
           {/* Vendor CTA */}
@@ -570,6 +869,164 @@ export default function Login() {
           </p>
         </motion.div>
       </div>
+
+      {/* ── Forgot Password Modal ── */}
+      <AnimatePresence>
+        {forgotStep !== "idle" && (
+          <motion.div
+            key="forgot-overlay"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center"
+            style={{ background: "rgba(4,3,2,0.85)", backdropFilter: "blur(6px)" }}
+          >
+            <motion.div
+              initial={{ y: 60, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: 60, opacity: 0 }}
+              transition={{ type: "spring", damping: 28, stiffness: 300 }}
+              className="relative w-full max-w-sm bg-[#0d0b08] border border-white/10 rounded-t-2xl sm:rounded-xl p-8 mx-0 sm:mx-4"
+            >
+              {/* Gold accent line */}
+              <div className="absolute top-0 left-1/2 -translate-x-1/2 w-28 h-px bg-gradient-to-r from-transparent via-primary/70 to-transparent" />
+
+              {/* Header */}
+              <div className="flex items-center justify-between mb-6">
+                <h3 className="font-cinzel text-sm tracking-[0.25em] uppercase text-white">
+                  {forgotStep === "email" && "Reset Password"}
+                  {forgotStep === "otp"   && "Enter OTP"}
+                  {forgotStep === "reset" && "New Password"}
+                  {forgotStep === "done"  && "Password Reset"}
+                </h3>
+                {forgotStep !== "done" && (
+                  <button onClick={closeForgot} className="text-white/40 hover:text-white transition-colors">
+                    <span className="sr-only">Close</span>
+                    ✕
+                  </button>
+                )}
+              </div>
+
+              {/* Step 1 — Email */}
+              {forgotStep === "email" && (
+                <div className="space-y-5">
+                  <p className="font-manrope text-sm text-white/50">Enter your email and we'll send a 6-digit OTP.</p>
+                  <FloatingInput
+                    id="forgot-email" label="Email Address" type="email"
+                    placeholder="you@example.com"
+                    value={forgotEmail} onChange={setForgotEmail}
+                    icon={Mail}
+                  />
+                  {forgotError && (
+                    <p className="font-manrope text-xs text-red-400 flex items-center gap-1.5">
+                      <AlertCircle className="w-3.5 h-3.5 shrink-0" />{forgotError}
+                    </p>
+                  )}
+                  <motion.button
+                    whileTap={{ scale: 0.98 }}
+                    onClick={sendForgotOtp}
+                    disabled={forgotLoading || !forgotEmail.trim()}
+                    className="w-full h-11 bg-primary text-black font-cinzel font-bold text-[10px] tracking-[0.2em] uppercase rounded-sm disabled:opacity-40 transition-opacity"
+                  >
+                    {forgotLoading ? "Sending…" : "Send OTP"}
+                  </motion.button>
+                </div>
+              )}
+
+              {/* Step 2 — OTP */}
+              {forgotStep === "otp" && (
+                <div className="space-y-5">
+                  <p className="font-manrope text-sm text-white/50">
+                    Check your inbox for a 6-digit code sent to <span className="text-primary/80">{forgotEmail}</span>.
+                  </p>
+                  <div>
+                    <label className="block font-cinzel text-[10px] tracking-[0.3em] text-primary/70 uppercase mb-2">OTP Code</label>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={6}
+                      value={forgotOtp}
+                      onChange={e => setForgotOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                      className="w-full h-13 px-4 bg-white/[0.04] border border-white/10 font-manrope text-2xl text-white text-center tracking-[0.5em] placeholder:text-white/20 focus:outline-none focus:border-primary/60 transition-all duration-300 rounded-sm"
+                      placeholder="——————"
+                    />
+                  </div>
+                  {forgotError && (
+                    <p className="font-manrope text-xs text-red-400 flex items-center gap-1.5">
+                      <AlertCircle className="w-3.5 h-3.5 shrink-0" />{forgotError}
+                    </p>
+                  )}
+                  <motion.button
+                    whileTap={{ scale: 0.98 }}
+                    onClick={verifyForgotOtp}
+                    disabled={forgotLoading || forgotOtp.length < 6}
+                    className="w-full h-11 bg-primary text-black font-cinzel font-bold text-[10px] tracking-[0.2em] uppercase rounded-sm disabled:opacity-40 transition-opacity"
+                  >
+                    {forgotLoading ? "Verifying…" : "Verify OTP"}
+                  </motion.button>
+                  <button
+                    onClick={() => setForgotStep("email")}
+                    className="w-full text-center font-manrope text-xs text-white/40 hover:text-primary transition-colors"
+                  >
+                    Resend OTP
+                  </button>
+                </div>
+              )}
+
+              {/* Step 3 — New password */}
+              {forgotStep === "reset" && (
+                <div className="space-y-5">
+                  <p className="font-manrope text-sm text-white/50">Choose a strong new password for your account.</p>
+                  <FloatingInput
+                    id="new-pwd" label="New Password" type={showNewPwd ? "text" : "password"}
+                    placeholder="New secure password"
+                    value={newPwd} onChange={setNewPwd}
+                    icon={Lock}
+                    rightEl={
+                      <button type="button" onClick={() => setShowNewPwd(!showNewPwd)} className="text-white/40 hover:text-white/70 transition-colors">
+                        {showNewPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    }
+                  />
+                  {forgotError && (
+                    <p className="font-manrope text-xs text-red-400 flex items-center gap-1.5">
+                      <AlertCircle className="w-3.5 h-3.5 shrink-0" />{forgotError}
+                    </p>
+                  )}
+                  <motion.button
+                    whileTap={{ scale: 0.98 }}
+                    onClick={doResetPassword}
+                    disabled={forgotLoading || newPwd.length < 8}
+                    className="w-full h-11 bg-primary text-black font-cinzel font-bold text-[10px] tracking-[0.2em] uppercase rounded-sm disabled:opacity-40 transition-opacity"
+                  >
+                    {forgotLoading ? "Resetting…" : "Reset Password"}
+                  </motion.button>
+                </div>
+              )}
+
+              {/* Step 4 — Done */}
+              {forgotStep === "done" && (
+                <div className="text-center space-y-5">
+                  <div className="mx-auto w-16 h-16 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center">
+                    <CheckCircle className="w-7 h-7 text-primary" />
+                  </div>
+                  <div>
+                    <p className="font-manrope text-sm text-white/70 mb-1">Your password has been updated.</p>
+                    <p className="font-manrope text-xs text-white/40">Sign in below with your new password.</p>
+                  </div>
+                  <motion.button
+                    whileTap={{ scale: 0.98 }}
+                    onClick={() => { closeForgot(); setTab("signin"); }}
+                    className="w-full h-11 bg-primary text-black font-cinzel font-bold text-[10px] tracking-[0.2em] uppercase rounded-sm"
+                  >
+                    Sign In Now
+                  </motion.button>
+                </div>
+              )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.div>
   );
 }

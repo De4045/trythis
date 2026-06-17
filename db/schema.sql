@@ -6,20 +6,24 @@
 
 -- Users
 CREATE TABLE IF NOT EXISTS users (
-  id             SERIAL PRIMARY KEY,
-  name           TEXT NOT NULL,
-  email          TEXT NOT NULL UNIQUE,
-  password_hash  TEXT NOT NULL,
-  role           TEXT NOT NULL DEFAULT 'user'
-                   CHECK (role IN ('user','vendor','venue','admin')),
-  is_active      BOOLEAN NOT NULL DEFAULT TRUE,
-  phone          TEXT,
-  city           TEXT,
-  bio            TEXT,
-  last_login_at  TIMESTAMPTZ,
-  created_at     TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
+  id               SERIAL PRIMARY KEY,
+  name             TEXT NOT NULL,
+  email            TEXT NOT NULL UNIQUE,
+  password_hash    TEXT NOT NULL,
 
+  email_verified   BOOLEAN NOT NULL DEFAULT FALSE,
+  otp              TEXT,
+  otp_expiry       TIMESTAMPTZ,
+
+  role             TEXT NOT NULL DEFAULT 'user'
+                     CHECK (role IN ('user','vendor','venue','admin')),
+  is_active        BOOLEAN NOT NULL DEFAULT TRUE,
+  phone            TEXT,
+  city             TEXT,
+  bio              TEXT,
+  last_login_at    TIMESTAMPTZ,
+  created_at       TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
 -- Bookings
 CREATE TABLE IF NOT EXISTS bookings (
   id                  SERIAL PRIMARY KEY,

@@ -30,11 +30,20 @@ const ContactUs        = lazy(() => import("@/pages/ContactUs"));
 const Support          = lazy(() => import("@/pages/Support"));
 const RefundPolicy     = lazy(() => import("@/pages/RefundPolicy"));
 const CityLanding      = lazy(() => import("@/pages/CityLanding"));
-const EventPortfolio   = lazy(() => import("@/pages/EventPortfolio"));
-const CaseStudy        = lazy(() => import("@/pages/CaseStudy"));
-const VendorPortalDemo = lazy(() => import("@/pages/demos/VendorPortalDemo"));
-const BookingPaymentDemo = lazy(() => import("@/pages/demos/BookingPaymentDemo"));
-const NotFound         = lazy(() => import("@/pages/not-found"));
+const EventPortfolio      = lazy(() => import("@/pages/EventPortfolio"));
+const WeddingPortfolio    = lazy(() => import("@/pages/WeddingPortfolio"));
+const CorporateEvents     = lazy(() => import("@/pages/CorporateEvents"));
+const BirthdayCelebrations = lazy(() => import("@/pages/BirthdayCelebrations"));
+const LiveConcerts        = lazy(() => import("@/pages/LiveConcerts"));
+const PartyEvents         = lazy(() => import("@/pages/PartyEvents"));
+const BabyShower          = lazy(() => import("@/pages/BabyShower"));
+const AwardShows          = lazy(() => import("@/pages/AwardShows"));
+const WeddingPlanners     = lazy(() => import("@/pages/WeddingPlanners"));
+const Photographers       = lazy(() => import("@/pages/Photographers"));
+const CaseStudy           = lazy(() => import("@/pages/CaseStudy"));
+const VendorPortalDemo    = lazy(() => import("@/pages/demos/VendorPortalDemo"));
+const BookingPaymentDemo  = lazy(() => import("@/pages/demos/BookingPaymentDemo"));
+const NotFound            = lazy(() => import("@/pages/not-found"));
 const AdminPortal      = lazy(() => import("@/pages/portal/AdminPortal"));
 const VendorPortal     = lazy(() => import("@/pages/portal/VendorPortal"));
 const VenuePortal      = lazy(() => import("@/pages/portal/VenuePortal"));
@@ -54,7 +63,16 @@ function PageLoader() {
   return <div className="fixed inset-0 bg-[#080604]" />;
 }
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 5 * 60 * 1000,
+      gcTime: 30 * 60 * 1000,
+      retry: 1,
+      refetchOnWindowFocus: false,
+    },
+  },
+});
 
 function Router() {
   return (
@@ -82,6 +100,15 @@ function Router() {
       <Route path="/portal/profile" component={Profile} />
       <Route path="/portal/saved" component={SavedFavorites} />
       <Route path="/events" component={EventPortfolio} />
+      <Route path="/wedding-portfolio" component={WeddingPortfolio} />
+      <Route path="/corporate-events" component={CorporateEvents} />
+      <Route path="/birthday-celebrations" component={BirthdayCelebrations} />
+      <Route path="/live-concerts" component={LiveConcerts} />
+      <Route path="/party-events" component={PartyEvents} />
+      <Route path="/baby-shower" component={BabyShower} />
+      <Route path="/award-shows" component={AwardShows} />
+      <Route path="/wedding-planners" component={WeddingPlanners} />
+      <Route path="/photographers" component={Photographers} />
       <Route path="/events/:slug" component={CaseStudy} />
       <Route path="/checklist" component={Checklist} />
       <Route path="/guest-list" component={GuestList} />

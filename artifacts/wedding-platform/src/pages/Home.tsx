@@ -175,8 +175,6 @@ export default function Home() {
   const dreamHeadRef    = useScrollAnimation<HTMLDivElement>({ type: "fadeUp", duration: 1 });
   const dreamGridRef    = useStaggerAnimation<HTMLDivElement>({ type: "scaleIn", stagger: 0.1 });
   const statsRef        = useStaggerAnimation<HTMLDivElement>({ type: "fadeUp", stagger: 0.15, start: "top 85%" });
-  const magazineHeadRef = useScrollAnimation<HTMLDivElement>({ type: "fadeUp", duration: 1 });
-  const magazineGridRef = useStaggerAnimation<HTMLDivElement>({ type: "fadeUp", stagger: 0.12 });
   const testHeadRef     = useScrollAnimation<HTMLDivElement>({ type: "fadeUp", duration: 1 });
   const testGridRef     = useStaggerAnimation<HTMLDivElement>({ type: "fadeUp", stagger: 0.15 });
   const ctaTextRef      = useScrollAnimation<HTMLDivElement>({ type: "slideRight", duration: 1, start: "top 80%" });
@@ -236,7 +234,7 @@ export default function Home() {
               delay={0.25}
               stagger={0.12}
               duration={1.1}
-              className="block text-[42px] sm:text-[56px] md:text-[76px] lg:text-[96px] font-extralight text-white/90 tracking-[0.12em] sm:tracking-[0.16em] leading-[1.05] mb-0"
+              className="block text-[36px] sm:text-[48px] md:text-[64px] lg:text-[78px] font-extralight text-white/90 tracking-[0.12em] sm:tracking-[0.16em] leading-[1.05] mb-0"
             />
             {/* "Dream Event" — italic for elegance */}
             <SplitText
@@ -246,7 +244,7 @@ export default function Home() {
               delay={0.45}
               stagger={0.12}
               duration={1.1}
-              className="block text-[42px] sm:text-[56px] md:text-[76px] lg:text-[96px] font-light italic text-white tracking-[0.08em] sm:tracking-[0.1em] leading-[1.05]"
+              className="block text-[46px] sm:text-[64px] md:text-[88px] lg:text-[112px] font-light italic text-white tracking-[0.08em] sm:tracking-[0.1em] leading-[1.02]"
             />
           </h1>
 
@@ -260,7 +258,7 @@ export default function Home() {
               textShadow: '0 2px 18px rgba(0,0,0,0.9), 0 0 18px rgba(212,175,55,0.30)',
             }}
           >
-            Every great love story deserves a perfect setting. India's finest vendors, curated for couples who refuse to settle.
+            Crafting premium celebrations with India's finest venues, vendors and bespoke event designers.
           </motion.p>
 
           {/* 4-field Search Bar */}
@@ -1045,197 +1043,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* SECTION 7C: STORIES BEHIND EVERY CELEBRATION */}
-      <section className="py-16 md:py-32 px-6 md:px-12 bg-[#080604] border-t border-white/5 relative overflow-hidden">
-        <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(ellipse at 70% 30%, rgba(212,175,55,0.05) 0%, transparent 55%)" }} />
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-10 md:mb-20">
-            <p className="font-cinzel text-[11px] sm:text-[13px] tracking-[0.3em] sm:tracking-[0.5em] text-primary/70 uppercase mb-4">✦ Case Studies ✦</p>
-            <div className="gold-line w-16 mx-auto mb-6" />
-            <h2 className="font-playfair text-4xl sm:text-5xl md:text-7xl lg:text-[100px] text-white font-normal italic leading-[0.9] mb-5">
-              Stories Behind Every<br />
-              <span className="text-primary">Celebration</span>
-            </h2>
-            <p className="font-poppins text-white/40 text-base max-w-lg mx-auto leading-relaxed">
-              Not just events. Chapters in love stories, milestones, and memories that outlast every season.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {[
-              {
-                img: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=800&q=85",
-                tag: "Destination Wedding",
-                title: "A Rajasthani Love Story",
-                names: "Priya & Rahul",
-                city: "Rambagh Palace, Jaipur",
-                excerpt: "Two souls, 400 guests, one palace. We turned a royal dream into a night the world envied.",
-                href: "/events/royal-rajasthani-wedding",
-              },
-              {
-                img: "https://images.unsplash.com/photo-1519741497674-611481863552?w=800&q=85",
-                tag: "Beach Wedding",
-                title: "Where the Ocean Said I Do",
-                names: "Aisha & Vikram",
-                city: "Goa Coastline",
-                excerpt: "Sunset vows, barefoot dances, and a ceremony written in sea-salt and starlight.",
-                href: "/events/goa-beach-wedding",
-              },
-              {
-                img: "https://images.unsplash.com/photo-1478146059778-26028b07395a?w=800&q=85",
-                tag: "Corporate Gala",
-                title: "A Night of Pure Elegance",
-                names: "Fortune 500 Annual",
-                city: "Taj Mahal Palace, Mumbai",
-                excerpt: "600 leaders. One night. We orchestrated an awards gala that redefined corporate prestige.",
-                href: "/events",
-              },
-            ].map((story, i) => (
-              <Link key={i} href={story.href}>
-                <TiltCard max={4} glare>
-                  <div className="group cursor-pointer overflow-hidden border border-white/6 hover:border-primary/25 transition-colors duration-500">
-                    <div className="relative h-64 overflow-hidden img-zoom">
-                      <img src={story.img} alt={story.title} className="w-full h-full object-cover" />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#080604]/90 via-black/20 to-transparent" />
-                      <div className="absolute top-4 left-4">
-                        <span className="font-cinzel text-[8px] tracking-[0.25em] uppercase text-primary bg-black/70 border border-primary/30 px-2.5 py-1 backdrop-blur-sm">{story.tag}</span>
-                      </div>
-                    </div>
-                    <div className="p-7 bg-[#0a0806]">
-                      <p className="font-cinzel text-[9px] tracking-[0.22em] text-primary/60 uppercase mb-2">{story.names} · {story.city}</p>
-                      <h3 className="font-playfair text-2xl text-white italic mb-3 leading-tight group-hover:text-primary transition-colors">{story.title}</h3>
-                      <p className="font-poppins text-sm text-white/40 leading-relaxed mb-5">{story.excerpt}</p>
-                      <div className="flex items-center gap-2 font-cinzel text-[9px] tracking-[0.2em] uppercase text-primary font-semibold group-hover:gap-3 transition-all">
-                        Read This Story <ArrowRight className="w-3 h-3" />
-                      </div>
-                    </div>
-                  </div>
-                </TiltCard>
-              </Link>
-            ))}
-          </div>
-
-          <div className="mt-14 text-center">
-            <Link href="/events">
-              <button className="px-12 py-4 bg-primary text-black font-cinzel font-bold text-[10px] tracking-[0.28em] uppercase hover:bg-primary/90 transition-all gold-glow inline-flex items-center gap-3">
-                Explore All 9 Stories <ArrowRight className="w-4 h-4" />
-              </button>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 8: WEDDING MAGAZINE */}
-      <section className="py-16 md:py-28 px-6 md:px-12 bg-[#080604]">
-        <div className="max-w-7xl mx-auto">
-          <div ref={magazineHeadRef} className="flex flex-col md:flex-row justify-between items-end mb-8 md:mb-16">
-            <div className="flex-1">
-              <p className="font-cinzel text-[11px] sm:text-[13px] tracking-[0.3em] sm:tracking-[0.45em] text-primary/80 uppercase mb-4">✦ The Editorial ✦</p>
-              <div className="gold-line w-16 mb-6" />
-              <h2 className="font-cormorant text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-white font-normal drop-shadow-[0_0_35px_rgba(212,175,55,0.45)]">
-                Wedding <span className="text-primary italic font-semibold">Magazine</span>
-              </h2>
-            </div>
-            <Link href="/blog" className="hidden md:inline-flex items-center gap-2 font-cinzel text-[10px] tracking-[0.2em] uppercase text-primary font-semibold hover:text-white transition-colors">
-              All Articles <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-
-          <div ref={magazineGridRef} className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {/* Featured Post — spans 2 columns */}
-            <Link href="/blog" className="lg:col-span-2">
-              <div className="group cursor-pointer h-full flex flex-col">
-                <div className="overflow-hidden h-[420px] mb-6 relative border border-white/5 group-hover:border-primary/40 transition-all duration-500">
-                  <img
-                    src="https://images.unsplash.com/photo-1566737236500-c8ac43014a67?w=1000&q=85"
-                    alt="Featured"
-                    className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                  <div className="absolute top-4 left-4">
-                    <span className="font-cinzel text-[9px] tracking-[0.2em] uppercase text-primary bg-black/60 border border-primary/30 px-2.5 py-1 backdrop-blur-sm">
-                      Cover Story
-                    </span>
-                  </div>
-                </div>
-                <div className="flex items-center gap-4 mb-4">
-                  <span className="font-cinzel text-[10px] tracking-[0.2em] text-primary uppercase border border-primary/30 px-3 py-1">Bridal Fashion</span>
-                  <span className="font-manrope font-light text-xs text-white/65">5 min read</span>
-                  <span className="font-manrope font-light text-xs text-white/55">May 2026</span>
-                </div>
-                <h3 className="font-cormorant text-4xl text-white font-medium mb-3 group-hover:text-primary transition-colors leading-tight">
-                  15 Stunning Lehenga Trends for 2026 Brides
-                </h3>
-                <p className="font-manrope text-white/72 text-sm font-light leading-relaxed mb-5 flex-grow">
-                  From hand-embroidered Banarasi silk to contemporary mirror-work silhouettes — our fashion editors curate this season's most coveted bridal looks.
-                </p>
-                <div className="flex items-center gap-2 font-cinzel text-[10px] tracking-[0.2em] uppercase text-primary font-semibold">
-                  Read Article <ArrowRight className="w-3 h-3 transition-transform group-hover:translate-x-1" />
-                </div>
-              </div>
-            </Link>
-
-            {/* Side articles */}
-            <div className="flex flex-col gap-7">
-              {[
-                {
-                  img: "https://images.unsplash.com/photo-1519741497674-611481863552?w=600&q=85",
-                  tag: "Planning",
-                  title: "How to Plan Your Wedding Budget Without Stress",
-                  time: "7 min read",
-                },
-                {
-                  img: "https://images.unsplash.com/photo-1478146059778-26028b07395a?w=600&q=85",
-                  tag: "Décor",
-                  title: "Minimalist Décor Ideas That Look Expensive",
-                  time: "4 min read",
-                },
-                {
-                  img: "https://images.unsplash.com/photo-1537633552985-df8429e8048b?w=600&q=85",
-                  tag: "Photography",
-                  title: "Golden Hour Portraits: Tips From Top Wedding Photographers",
-                  time: "6 min read",
-                },
-              ].map((post, i) => (
-                <Link key={i} href="/blog">
-                  <div className="group cursor-pointer flex gap-4">
-                    <div className="w-24 h-24 shrink-0 overflow-hidden border border-white/5 group-hover:border-primary/40 transition-colors duration-500">
-                      <img
-                        src={post.img}
-                        alt={post.title}
-                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                      />
-                    </div>
-                    <div className="flex flex-col justify-center">
-                      <div className="flex items-center gap-2 mb-1.5">
-                        <span className="font-cinzel text-[9px] tracking-[0.2em] text-primary uppercase">{post.tag}</span>
-                        <span className="w-0.5 h-0.5 rounded-full bg-white/20" />
-                        <span className="font-manrope text-[10px] text-white/60">{post.time}</span>
-                      </div>
-                      <h3 className="font-cormorant text-lg text-white font-medium leading-snug group-hover:text-primary transition-colors">
-                        {post.title}
-                      </h3>
-                    </div>
-                  </div>
-                </Link>
-              ))}
-
-              <Link href="/blog" className="mt-2">
-                <div className="flex items-center gap-2 font-cinzel text-[10px] tracking-[0.2em] uppercase text-primary/70 hover:text-primary transition-colors font-semibold">
-                  Browse all articles <ArrowRight className="w-3 h-3" />
-                </div>
-              </Link>
-            </div>
-          </div>
-
-          <div className="mt-10 text-center md:hidden">
-            <Link href="/blog" className="inline-flex items-center gap-2 font-cinzel text-[10px] tracking-[0.2em] uppercase text-primary font-semibold hover:text-white transition-colors">
-              All Articles <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-        </div>
-      </section>
-
       {/* SECTION 9: TESTIMONIALS */}
       <section className="py-16 md:py-28 px-6 md:px-12 bg-[#050403] relative overflow-hidden">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-4xl h-[400px] bg-primary/5 blur-[120px] rounded-full pointer-events-none" />
@@ -1318,13 +1125,9 @@ export default function Home() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {[
               { href: "/guest-list", emoji: "👥", title: "Guest List Manager", desc: "Track invitations, RSVPs & plus-ones in one place" },
-              { href: "/budget-calculator", emoji: "💰", title: "Budget Calculator", desc: "Plan every rupee across all wedding categories" },
-              { href: "/hashtag-generator", emoji: "#", title: "Hashtag Generator", desc: "Create the perfect personalised wedding hashtag" },
-              { href: "/virtual-try-on", emoji: "👗", title: "Virtual Try-On", desc: "Visualise bridal outfits, sherwanis & jewellery" },
-              { href: "/checklist", emoji: "✅", title: "Wedding Checklist", desc: "Month-by-month checklist to keep you on track" },
-              { href: "/about", emoji: "🏛", title: "About Us", desc: "Our story, mission and the team behind BMS" },
-              { href: "/news", emoji: "📰", title: "News & Press", desc: "Industry insights and platform updates" },
-              { href: "/careers", emoji: "💼", title: "Careers", desc: "Join the team building India's wedding platform" },
+              { href: "/budget-calculator", emoji: "💰", title: "Budget Calculator", desc: "Plan every rupee across all event categories" },
+              { href: "/hashtag-generator", emoji: "#", title: "Hashtag Generator", desc: "Create the perfect personalised event hashtag" },
+              { href: "/virtual-try-on", emoji: "👗", title: "Virtual Try-On", desc: "Visualise outfits, stage styling & event looks" },
             ].map(tool => (
               <Link key={tool.href} href={tool.href}>
                 <div className="group bg-white/[0.03] border border-white/10 hover:border-primary/40 rounded-xl p-5 cursor-pointer transition-all duration-300 hover:bg-white/[0.06]">

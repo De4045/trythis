@@ -14,6 +14,9 @@ interface AuthContextValue {
   login: (email: string, password: string) => Promise<User>;
   register: (name: string, email: string, password: string, role?: string) => Promise<User>;
   logout: () => Promise<void>;
+  updateUser: (userData: Partial<User>) => void;
+  refreshUser: () => Promise<User | null>;
+  
 }
 
 const BASE = import.meta.env.BASE_URL?.replace(/\/$/, "") || "";
@@ -40,11 +43,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (res.ok) {
         const data = (await parseJson<User>(res)) ?? null;
         setUser(data);
-      } else {
-        setUser(null);
+        return data;
       }
+      setUser(null);
+      return null;
     } catch {
       setUser(null);
+      return null;
     } finally {
       setLoading(false);
     }
@@ -88,12 +93,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       };
       throw new Error(err.error ?? "Registration failed");
     }
-    const data = (await parseJson<User>(res)) as User;
+    const data = await parseJson<any>(res);
     if (!data) {
       throw new Error("Registration response was not valid JSON.");
     }
-    setUser(data);
-    return data;
+    if (data.id) {
+      setUser(data);
+      return data;
+    }
+    return {
+      id: 0,
+      name,
+      email,
+      role: role as "user" | "vendor" | "venue",
+      createdAt: new Date().toISOString(),
+    };
   };
 
   const logout = async () => {
@@ -101,8 +115,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(null);
   };
 
+  const refreshUser = async () => {
+    return await fetchMe();
+  };
+
+  const updateUser = (userData: Partial<User>) => {
+    setUser(prev => prev ? { ...prev, ...userData } : null);
+  };
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, register, logout, updateUser, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );

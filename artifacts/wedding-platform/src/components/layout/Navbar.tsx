@@ -5,15 +5,35 @@ import { motion, AnimatePresence } from "framer-motion";
 import bmsLogo from "@assets/bms_logo_new.png";
 import { useAuth } from "@/context/AuthContext";
 import { useNotifications } from "@/context/NotificationContext";
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
 
 
-const navLinks = [
+type NavLink = {
+  label: string;
+  href?: string;
+  submenu?: Array<{ label: string; href: string }>;
+};
+
+const navLinks: NavLink[] = [
   { label: "Venues", href: "/venues" },
   { label: "Vendors", href: "/vendors" },
-  { label: "Events", href: "/events" },
-  { label: "Photos", href: "/photos" },
-  { label: "Weddings", href: "/weddings" },
-  { label: "Blog", href: "/blog" },
+  { label: "Wedding Planners", href: "/wedding-planners" },
+  { label: "Photographers", href: "/photographers" },
+  {
+    label: "Events",
+    submenu: [
+      { label: "Wedding Portfolio", href: "/wedding-portfolio" },
+      { label: "Corporate Events", href: "/corporate-events" },
+      { label: "Birthday Celebrations", href: "/birthday-celebrations" },
+      { label: "Live Concerts", href: "/live-concerts" },
+      { label: "Party Events", href: "/party-events" },
+      { label: "Baby Shower", href: "/baby-shower" },
+      { label: "Award Shows", href: "/award-shows" },
+      { label: "Photos", href: "/photos" },
+      { label: "Weddings", href: "/weddings" },
+      { label: "Blogs", href: "/blog" },
+    ],
+  },
   { label: "About", href: "/about" },
 ];
 
@@ -161,13 +181,38 @@ export function Navbar() {
           {/* Desktop Nav Links */}
           <nav className="hidden lg:flex flex-1 items-center justify-center gap-4 xl:gap-6 px-4 xl:px-6">
             {navLinks.map((link) => (
-              <Link
-                key={link.label}
-                href={link.href}
-                className="relative font-cinzel text-[11px] tracking-[0.15em] uppercase text-white/90 hover:text-primary transition-colors duration-300 whitespace-nowrap pb-1 after:absolute after:bottom-0 after:left-0 after:h-px after:w-0 after:bg-primary hover:after:w-full after:transition-all after:duration-300"
-              >
-                {link.label}
-              </Link>
+              link.submenu ? (
+                <DropdownMenu key={link.label}>
+                  <DropdownMenuTrigger asChild>
+                    <button
+                      type="button"
+                      className="relative flex items-center gap-1 font-cinzel text-[11px] tracking-[0.15em] uppercase text-white/90 hover:text-primary transition-colors duration-300 whitespace-nowrap pb-1 after:absolute after:bottom-0 after:left-0 after:h-px after:w-0 after:bg-primary hover:after:w-full after:transition-all after:duration-300"
+                    >
+                      {link.label}
+                      <ChevronDown className="w-3 h-3 text-white/70" />
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent className="min-w-[220px] bg-[#0d0a07] border border-white/10 shadow-2xl">
+                    {link.submenu.map((item) => (
+                      <DropdownMenuItem
+                        key={item.href}
+                        onSelect={() => navigate(item.href)}
+                        className="px-4 py-3 text-white/80 hover:text-white hover:bg-white/5"
+                      >
+                        {item.label}
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ) : (
+                <Link
+                  key={link.label}
+                  href={link.href ?? "/"}
+                  className="relative font-cinzel text-[11px] tracking-[0.15em] uppercase text-white/90 hover:text-primary transition-colors duration-300 whitespace-nowrap pb-1 after:absolute after:bottom-0 after:left-0 after:h-px after:w-0 after:bg-primary hover:after:w-full after:transition-all after:duration-300"
+                >
+                  {link.label}
+                </Link>
+              )
             ))}
           </nav>
 

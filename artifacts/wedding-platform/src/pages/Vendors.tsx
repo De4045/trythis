@@ -5,7 +5,7 @@ import { Footer } from "@/components/layout/Footer";
 import { Search, MapPin, ChevronDown, ArrowRight, ArrowUpDown, Phone, Building2, X, Heart, Star, Lock, BadgeCheck, Scale } from "lucide-react";
 import { EnquireModal } from "@/components/EnquireModal";
 import { motion, AnimatePresence } from "framer-motion";
-import { type Vendor, VENDORS as STATIC_VENDORS } from "@/data/vendors";
+import { type Vendor } from "@/data/vendors";
 import { VendorDetailModal, type VendorLike } from "@/components/VendorDetailModal";
 import { useShortlist } from "@/context/ShortlistContext";
 import { useAuth } from "@/context/AuthContext";
@@ -81,7 +81,15 @@ function normalizeCategory(raw: string): string {
   if (s.includes("PRODUCTION") || s.includes("EVENT MANAGE")) return "PRODUCTION";
   if (s.includes("HOSPITALITY") || s.includes("ACCOMMODATION")) return "HOSPITALITY";
   if (s.includes("VENUE STYL"))       return "VENUE STYLING";
-  return s || "VENDOR";
+  return s || "";
+}
+
+function isValidCategory(cat: string): boolean {
+  return cat !== "" && cat !== "VENDOR";
+}
+
+function toTitleCase(s: string): string {
+  return (s || "").trim().toLowerCase().split(/[\s_]+/).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
 }
 
 function normalizeVendorCityFilter(value: string) {
@@ -475,6 +483,7 @@ export default function Vendors() {
   const { user } = useAuth();
   const comparison = useComparison();
   const [vendors, setVendors]           = useState<Vendor[]>([]);
+  const [vendorsLoading, setVendorsLoading] = useState(true);
   const [search, setSearch]             = useState("");
   const [filterCategory, setFilterCategory] = useState("");
   const [cityFilter, setCityFilter]     = useState("");
@@ -514,10 +523,19 @@ export default function Vendors() {
         if (Array.isArray(data?.vendors) && data.vendors.length > 0) merge(data.vendors);
       } catch { /* skip */ }
 
-      // 3. Static data (always merged — contains new categories not in Excel/API)
-      merge(STATIC_VENDORS);
+      // 3. JSON static data (lazy-loaded, not bundled)
+      try {
+        const jsonRes = await fetch(`${BASE}/data/vendors.json`);
+        if (jsonRes.ok) {
+          const jsonData = await jsonRes.json() as Vendor[];
+          if (Array.isArray(jsonData)) merge(jsonData);
+        }
+      } catch { /* skip */ }
 
-      if (active) setVendors(collected.length > 0 ? collected : STATIC_VENDORS);
+      if (active) {
+        setVendors(collected.length > 0 ? collected : []);
+        setVendorsLoading(false);
+      }
     };
     loadVendors();
     return () => { active = false; };
@@ -533,21 +551,26 @@ export default function Vendors() {
   }, []);
 
   const uniqueCategories = useMemo(() =>
-    [...new Set(vendors.map(v => normalizeCategory(v.category)))].sort()
+    [...new Set(vendors.map(v => normalizeCategory(v.category)).filter(isValidCategory))].sort()
   , [vendors]);
 
   const uniqueCities = useMemo(() => {
     const CITY_ALIASES: Record<string, string> = {
       gurgaon: "Gurugram",
+      gurugram: "Gurugram",
+      "north goa": "North Goa",
+      "south goa": "South Goa",
     };
-    const normalized = vendors
-      .map(v => (v.city || "").trim())
-      .filter(Boolean)
-      .map(c => {
-        const lower = c.toLowerCase();
-        return CITY_ALIASES[lower] ?? (c.charAt(0).toUpperCase() + c.slice(1).toLowerCase());
-      });
-    return [...new Set(normalized)].sort();
+    const seen = new Map<string, string>(); // lower-key → display value
+    for (const v of vendors) {
+      const raw = (v.city || "").trim();
+      if (!raw) continue;
+      const lower = raw.toLowerCase();
+      const display = CITY_ALIASES[lower] ?? toTitleCase(raw);
+      const key = display.toLowerCase();
+      if (!seen.has(key)) seen.set(key, display);
+    }
+    return [...seen.values()].sort();
   }, [vendors]);
 
   const filtered = useMemo(() => {
@@ -580,8 +603,8 @@ export default function Vendors() {
       case "rating":   list = [...list].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0)); break;
     }
     const isInfinityEntry = (v: Vendor) =>
-      v.name?.toLowerCase().includes("infinity eventz") ||
-      (v.company || "").toLowerCase().includes("infinity eventz");
+      v.name?.toLowerCase().includes("infinityy events") ||
+      (v.company || "").toLowerCase().includes("infinityy events");
     const pinned = list.filter(isInfinityEntry);
     const rest   = list.filter(v => !isInfinityEntry(v));
     return [...pinned, ...rest];
@@ -725,7 +748,7 @@ export default function Vendors() {
                 const isSlisted   = has(slId);
 
                 const coverImg = getVendorImage(vendor, cat, idx);
-                const isInfinity = vendor.name === "Infinity Eventz";
+                const isInfinity = vendor.name === "Infinityy Events";
 
                 return (
                   <motion.div
@@ -748,7 +771,7 @@ export default function Vendors() {
                         loading="lazy"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-[#1a1510] via-[#1a1510]/20 to-transparent" />
-                      {/* Infinity Eventz featured banner */}
+                      {/* Infinityy Events featured banner */}
                       {isInfinity && (
                         <div className="absolute top-0 left-0 right-0 z-10 flex items-center justify-center gap-1.5 py-1.5 bg-gradient-to-r from-[#a07830]/90 via-[#d4af37]/95 to-[#a07830]/90 backdrop-blur-sm shadow-[0_2px_16px_rgba(212,175,55,0.5)]">
                           <Star className="w-2.5 h-2.5 fill-black text-black shrink-0" />
@@ -807,7 +830,7 @@ export default function Vendors() {
                         {(hasCity || hasState) && (
                           <div className="flex items-center gap-2.5">
                             <MapPin className="w-3.5 h-3.5 text-primary/50 shrink-0" />
-                            <span>{hasCity ? vendor.city : ""}{hasCity && hasState ? ", " : ""}{hasState ? vendor.state : ""}</span>
+                            <span>{hasCity ? toTitleCase(vendor.city) : ""}{hasCity && hasState ? ", " : ""}{hasState ? toTitleCase(vendor.state) : ""}</span>
                           </div>
                         )}
                         {hasPhone && (
@@ -848,7 +871,15 @@ export default function Vendors() {
             </AnimatePresence>
           </div>
 
-          {filtered.length === 0 && (
+          {vendorsLoading && (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 px-6 md:px-12 py-8">
+              {Array.from({ length: 9 }).map((_, i) => (
+                <div key={i} className="h-64 bg-white/[0.03] border border-white/5 rounded-sm animate-pulse" />
+              ))}
+            </div>
+          )}
+
+          {!vendorsLoading && filtered.length === 0 && (
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center py-32 flex flex-col items-center">
               <div className="w-16 h-16 rounded-full border border-white/10 flex items-center justify-center mb-6">
                 <Search className="w-6 h-6 text-white/30" />
@@ -951,7 +982,7 @@ export default function Vendors() {
                         {vendor.city && (
                           <div className="flex items-center gap-1.5 mb-3">
                             <MapPin className="w-3 h-3 text-primary/40" />
-                            <span className="font-cinzel text-[8.5px] tracking-wider text-white/40 uppercase">{vendor.city}</span>
+                            <span className="font-cinzel text-[8.5px] tracking-wider text-white/40 uppercase">{toTitleCase(vendor.city)}</span>
                           </div>
                         )}
                         <div className="space-y-2.5 border-t border-white/8 pt-4 mt-4">

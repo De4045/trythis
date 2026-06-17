@@ -9,7 +9,6 @@ import { useMeta } from "@/hooks/useMeta";
 import { VenueDetailModal } from "@/components/VenueDetailModal";
 import { useShortlist } from "@/context/ShortlistContext";
 import { type Venue } from "@/data/venues";
-import { VENUES as STATIC_VENUES } from "@/data/venues";
 import { useAuth } from "@/context/AuthContext";
 import { trackRecentView } from "@/lib/recentlyViewed";
 import { isVenueVerified } from "@/data/subscriptions";
@@ -76,6 +75,10 @@ function normalizeType(t: string) {
   return (t || "").toUpperCase().trim();
 }
 
+function toTitleCase(s: string): string {
+  return (s || "").trim().toLowerCase().split(/[\s_]+/).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+}
+
 function normalizeVenueCityFilter(value: string) {
   const raw = (value || "").trim().toLowerCase();
   if (!raw) return "";
@@ -86,7 +89,8 @@ function normalizeVenueCityFilter(value: string) {
 export default function Venues() {
   const { has, toggle } = useShortlist();
   const { user } = useAuth();
-  const [venues, setVenues]         = useState<Venue[]>(STATIC_VENUES);
+  const [venues, setVenues]         = useState<Venue[]>([]);
+  const [venuesLoading, setVenuesLoading] = useState(true);
   const [search, setSearch]         = useState("");
   const [cityFilter, setCityFilter]  = useState("");
   const [typeFilter, setTypeFilter]  = useState("");
@@ -101,25 +105,40 @@ export default function Venues() {
   useEffect(() => {
     let active = true;
     const loadVenues = async () => {
+      const collected: Venue[] = [];
+      const seen = new Set<string>();
+      const merge = (list: Venue[]) => {
+        for (const v of list) {
+          const key = `${(v.property_name || "").toLowerCase().trim()}||${(v.city_sheet || "").toLowerCase().trim()}`;
+          if (!seen.has(key)) { seen.add(key); collected.push(v); }
+        }
+      };
+
+      // 1. Excel file
       try {
         const excelVenues = await loadVenueDataFromExcel(`${BASE}/excel/venue2.xlsx`);
-        if (active && excelVenues.length > STATIC_VENUES.length) {
-          setVenues(excelVenues);
-          return;
-        }
-      } catch {
-        // fallback
-      }
+        if (excelVenues.length > 0) merge(excelVenues);
+      } catch { /* skip */ }
 
+      // 2. API
       try {
         const response = await fetch(`${BASE}/api/venues`, { credentials: "include" });
         const data = await response.json();
-        if (active && Array.isArray(data?.venues) && data.venues.length > STATIC_VENUES.length) {
-          setVenues(data.venues);
-          return;
+        if (Array.isArray(data?.venues)) merge(data.venues);
+      } catch { /* skip */ }
+
+      // 3. JSON static data (lazy-loaded, not bundled)
+      try {
+        const jsonRes = await fetch(`${BASE}/data/venues.json`);
+        if (jsonRes.ok) {
+          const jsonData = await jsonRes.json() as Venue[];
+          if (Array.isArray(jsonData)) merge(jsonData);
         }
-      } catch {
-        // ignore
+      } catch { /* skip */ }
+
+      if (active) {
+        setVenues(collected);
+        setVenuesLoading(false);
       }
     };
     loadVenues();
@@ -135,9 +154,16 @@ export default function Venues() {
     if (type) setTypeFilter(type.toUpperCase());
   }, []);
 
-  const uniqueCities = useMemo(() =>
-    [...new Set(venues.map(v => v.city_sheet).filter(Boolean))].sort()
-  , [venues]);
+  const uniqueCities = useMemo(() => {
+    const seen = new Map<string, string>(); // uppercase-key → display title-case
+    for (const v of venues) {
+      const raw = (v.city_sheet || "").trim();
+      if (!raw) continue;
+      const key = raw.toUpperCase();
+      if (!seen.has(key)) seen.set(key, toTitleCase(raw));
+    }
+    return [...seen.values()].sort();
+  }, [venues]);
 
   const uniqueTypes = useMemo(() =>
     [...new Set(venues.map(v => normalizeType(v.type)).filter(Boolean))].sort()
@@ -164,8 +190,8 @@ export default function Venues() {
       case "rooms-high": list = [...list].sort((a, b) => Number(b.max_rooms || 0) - Number(a.max_rooms || 0)); break;
     }
     const isInfinityEntry = (v: typeof list[0]) =>
-      (v.property_name || "").toLowerCase().includes("infinity eventz") ||
-      (v.location || "").toLowerCase().includes("infinity eventz");
+      (v.property_name || "").toLowerCase().includes("infinityy events") ||
+      (v.location || "").toLowerCase().includes("infinityy events");
     const pinned = list.filter(isInfinityEntry);
     const rest   = list.filter(v => !isInfinityEntry(v));
     return [...pinned, ...rest];
@@ -318,7 +344,7 @@ export default function Venues() {
                 const hasPerson  = !!venue.concerned_person_name;
                 const slId       = `venue-${venue.property_name}-${venue.city_sheet}`;
                 const isSlisted  = has(slId);
-                const isInfinity = (venue.property_name || "").toLowerCase().includes("infinity eventz");
+                const isInfinity = (venue.property_name || "").toLowerCase().includes("infinityy events");
 
                 const cardImg = getVenueCardImg(venue.property_name, typeKey);
 
@@ -342,7 +368,7 @@ export default function Venues() {
                         loading="lazy"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-[#1a1510] via-[#1a1510]/30 to-transparent" />
-                      {/* Infinity Eventz featured banner */}
+                      {/* Infinityy Events featured banner */}
                       {isInfinity && (
                         <div className="absolute top-0 left-0 right-0 z-10 flex items-center justify-center gap-1.5 py-1.5 bg-gradient-to-r from-[#a07830]/90 via-[#d4af37]/95 to-[#a07830]/90 backdrop-blur-sm shadow-[0_2px_16px_rgba(212,175,55,0.5)]">
                           <Star className="w-2.5 h-2.5 fill-black text-black shrink-0" />
@@ -370,7 +396,7 @@ export default function Venues() {
                         <div className="flex items-center gap-2">
                           {venue.city_sheet && (
                             <span className="flex items-center gap-1 font-manrope text-[10px] text-white/35">
-                              <MapPin className="w-3 h-3 text-primary/40" /> {venue.city_sheet}
+                              <MapPin className="w-3 h-3 text-primary/40" /> {toTitleCase(venue.city_sheet)}
                             </span>
                           )}
                         </div>
@@ -450,7 +476,15 @@ export default function Venues() {
             </AnimatePresence>
           </div>
 
-          {filtered.length === 0 && (
+          {venuesLoading && (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 px-6 md:px-12 py-8">
+              {Array.from({ length: 9 }).map((_, i) => (
+                <div key={i} className="h-64 bg-white/[0.03] border border-white/5 rounded-sm animate-pulse" />
+              ))}
+            </div>
+          )}
+
+          {!venuesLoading && filtered.length === 0 && (
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center py-32 flex flex-col items-center">
               <div className="w-16 h-16 rounded-full border border-white/10 flex items-center justify-center mb-6">
                 <Search className="w-6 h-6 text-white/30" />

@@ -257,7 +257,7 @@ export default function Profile() {
                     { label: "Full Name",      value: user.name },
                     { label: "Email Address",  value: user.email },
                     { label: "Account Type",   value: meta.label },
-                    { label: "Member Since",   value: fmt(user.createdAt) },
+                    { label: "Experience",   value: fmt(user.createdAt) },
                     { label: "Account Status", value: "Active" },
                   ].map(item => (
                     <div key={item.label} className="flex items-center justify-between py-3 border-b border-white/5">
